@@ -30,7 +30,6 @@
   const galleryLightboxPrev = document.querySelector("[data-gallery-lightbox-prev]");
   const galleryLightboxNext = document.querySelector("[data-gallery-lightbox-next]");
   const galleryLightboxCloseButtons = document.querySelectorAll("[data-gallery-lightbox-close]");
-  const catalogWhatsappButtons = document.querySelectorAll("[data-catalog-whatsapp-trigger]");
   const revealItems = document.querySelectorAll("[data-reveal]");
   const revealGroups = document.querySelectorAll("[data-reveal-group]");
 
@@ -561,54 +560,6 @@
         }
       });
     }
-  }
-
-  if (catalogWhatsappButtons.length) {
-    catalogWhatsappButtons.forEach((button) => {
-      button.addEventListener("click", (event) => {
-        const container = button.closest("[data-catalog-whatsapp]");
-        const quantityInput = container?.querySelector("[data-catalog-whatsapp-qty]");
-        const rawQuantity = quantityInput ? Number.parseInt(quantityInput.value, 10) : 1;
-        const quantity = Number.isInteger(rawQuantity) && rawQuantity > 0 ? rawQuantity : 1;
-        const number = (button.getAttribute("data-wa-number") || "").replace(/\D+/g, "");
-        const product = button.getAttribute("data-wa-product") || "Producto Rotec";
-        const productUrl = button.getAttribute("data-wa-url") || window.location.href;
-        const sku = button.getAttribute("data-wa-sku") || "";
-
-        if (!number) {
-          return;
-        }
-
-        if (quantityInput) {
-          quantityInput.value = String(quantity);
-        }
-
-        const lines = [
-          "Hola, me interesa este producto de Rotec.",
-          `Producto: ${product}`,
-          `Cantidad: ${quantity}`,
-        ];
-
-        if (sku) {
-          lines.push(`SKU: ${sku}`);
-        }
-
-        if (productUrl) {
-          lines.push(`Enlace: ${productUrl}`);
-        }
-
-        const whatsappUrl = `https://wa.me/${number}?text=${encodeURIComponent(lines.join("\n"))}`;
-
-        button.setAttribute("href", whatsappUrl);
-        event.preventDefault();
-
-        const popup = window.open(whatsappUrl, "_blank", "noopener");
-
-        if (!popup) {
-          window.location.href = whatsappUrl;
-        }
-      });
-    });
   }
 
   if (revealGroups.length) {

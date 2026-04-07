@@ -13,19 +13,21 @@ Tema WordPress corporativo para Rotec con enfoque comercial, paginas administrab
 
 ## Objetivo del tema
 
-Este tema fue construido para cubrir dos necesidades principales:
+Este tema cubre dos necesidades principales:
 
 1. Presentar la marca Rotec como sitio corporativo.
-2. Usar WooCommerce como catalogo de productos, pero con conversion comercial via WhatsApp en lugar de checkout tradicional.
+2. Usar WooCommerce como catalogo comercial con cierre por WhatsApp en lugar de checkout tradicional.
 
 ## Stack tecnico
 
 - **CMS:** WordPress
 - **Catalogo:** WooCommerce
-- **Frontend:** PHP + CSS + JavaScript vanilla
+- **Frontend:** PHP + CSS + JavaScript vanilla + Alpine.js
+- **Persistencia local:** `@alpinejs/persist`
 - **Mapas:** Leaflet + OpenStreetMap
 - **Formularios:** flujo nativo con `admin-post.php`
 - **Persistencia de leads:** Custom Post Type `rt_form_entry`
+- **Build tooling:** Vite
 
 ## Funcionalidades principales
 
@@ -39,7 +41,7 @@ Este tema fue construido para cubrir dos necesidades principales:
 ### Locaciones
 
 - Custom Post Type `rt_location`.
-- Gestion desde el administrador de WordPress.
+- Gestion desde WordPress.
 - Metadatos por sucursal:
   - ciudad
   - direccion
@@ -57,12 +59,12 @@ Este tema fue construido para cubrir dos necesidades principales:
 - Custom Post Type `rt_gallery_item` para trabajos realizados.
 - Seleccion multiple de imagenes desde la biblioteca de medios.
 - Galeria bento en home.
-- Galeria bento independiente para la pagina Nosotros mediante metabox en la propia pagina.
+- Galeria bento independiente para la pagina Nosotros mediante metabox propia.
 
 ### Formularios y leads
 
 - Formulario de contacto renderizado desde PHP.
-- Proteccion basica con nonce y honeypot.
+- Proteccion con nonce y honeypot.
 - Guarda leads en el CPT `rt_form_entry`.
 - Envia correo al email administrador del sitio.
 
@@ -71,46 +73,53 @@ Este tema fue construido para cubrir dos necesidades principales:
 - WooCommerce se usa como catalogo visual y administrativo.
 - Los productos no siguen flujo normal de compra.
 - El frontend del producto muestra:
-  - cantidad deseada
-  - boton de solicitud por WhatsApp
-  - hasta 2 documentos PDF por producto
-- Se deshabilitan carrito y checkout para el flujo publico.
+  - documentos PDF opcionales
+  - input de cantidad
+  - boton para anadir a la lista persistente
+- El carrito flotante consolida multiples productos y envia un solo mensaje por WhatsApp.
+- Carrito y checkout se redirigen al catalogo.
 
 ## Estructura del tema
 
 ```text
 rotec-luxury/
-├── assets/
-│   ├── css/
-│   │   └── main.css
-│   ├── js/
-│   │   ├── admin-gallery.js
-│   │   └── theme.js
-│   └── vendor/
-│       └── leaflet/
-├── inc/
-│   ├── form-handler.php
-│   ├── helpers.php
-│   ├── meta-boxes.php
-│   ├── post-types.php
-│   ├── setup.php
-│   ├── starter-content.php
-│   ├── woocommerce-catalog.php
-│   └── woocommerce-whatsapp.php
-├── templates/
-│   ├── page-contacto.php
-│   └── page-nosotros.php
-├── archive.php
-├── footer.php
-├── front-page.php
-├── functions.php
-├── header.php
-├── index.php
-├── page.php
-├── single-product.php
-├── single.php
-├── style.css
-└── woocommerce.php
+|-- .gitignore
+|-- README.md
+|-- archive.php
+|-- footer.php
+|-- front-page.php
+|-- functions.php
+|-- header.php
+|-- index.php
+|-- package-lock.json
+|-- package.json
+|-- page.php
+|-- single-product.php
+|-- single.php
+|-- style.css
+|-- vite.config.js
+|-- woocommerce.php
+|-- assets/
+|   |-- css/
+|   |   `-- main.css
+|   |-- js/
+|   |   |-- admin-gallery.js
+|   |   |-- carrito-alpine.js
+|   |   `-- theme.js
+|   `-- vendor/
+|       `-- leaflet/
+|-- inc/
+|   |-- form-handler.php
+|   |-- helpers.php
+|   |-- meta-boxes.php
+|   |-- post-types.php
+|   |-- setup.php
+|   |-- starter-content.php
+|   |-- woocommerce-catalog.php
+|   `-- woocommerce-whatsapp.php
+`-- templates/
+    |-- page-contacto.php
+    `-- page-nosotros.php
 ```
 
 ## Archivos clave
@@ -128,7 +137,7 @@ Constantes actuales:
 
 ### `inc/setup.php`
 
-Contiene la configuracion base del tema:
+Configuracion base del tema:
 
 - `add_theme_support`
 - tamanos de imagen
@@ -137,10 +146,11 @@ Contiene la configuracion base del tema:
 - clases del `body`
 - ajustes de layout WooCommerce
 - favicon
+- versionado de CSS con `filemtime`
 
 ### `inc/helpers.php`
 
-Agrupa utilidades del tema:
+Utilidades del tema:
 
 - logo y favicon
 - URLs de paginas clave
@@ -151,7 +161,7 @@ Agrupa utilidades del tema:
 
 ### `inc/post-types.php`
 
-Registra los Custom Post Types:
+Registra los CPTs:
 
 - `rt_location`
 - `rt_gallery_item`
@@ -186,21 +196,26 @@ Genera contenido base al activar el tema:
 
 ### `inc/woocommerce-catalog.php`
 
-Modulo actual de catalogo WhatsApp.
+Modulo actual del catalogo WhatsApp.
 
 Responsabilidades:
 
+- inicializar el flujo WooCommerce como catalogo
+- cargar Alpine.js y `@alpinejs/persist`
+- renderizar carrito flotante global
 - desactivar compra publica estandar
 - reemplazar botones en loop
 - agregar campos PDF a productos
-- renderizar CTA de WhatsApp en producto simple
+- proteger el guardado de PDFs con nonce
 - redirigir carrito y checkout al catalogo
+- emitir `noindex,nofollow` para rutas WooCommerce fantasma
+- descargar assets WooCommerce innecesarios fuera del contexto de catalogo
 
 ### `inc/woocommerce-whatsapp.php`
 
 Archivo legado del flujo anterior.
 
-Actualmente **no se carga desde `functions.php`** y quedo en el proyecto solo como referencia historica. No debe reactivarse sin revisar conflictos con `inc/woocommerce-catalog.php`.
+Actualmente **no se carga desde `functions.php`** y se conserva solo como referencia historica. No debe reactivarse sin revisar conflictos con `inc/woocommerce-catalog.php`.
 
 ## Plantillas del frontend
 
@@ -248,7 +263,7 @@ Wrapper para ficha individual de producto usando la salida de WooCommerce dentro
 
 ## Flujo administrativo
 
-## 1. Activar el tema
+### 1. Activar el tema
 
 Al activar el tema, se marca una semilla pendiente y en `admin_init` se crean automaticamente:
 
@@ -260,7 +275,7 @@ Al activar el tema, se marca una semilla pendiente y en `admin_init` se crean au
 - menus
 - pagina de tienda si WooCommerce esta activo
 
-## 2. Gestionar locaciones
+### 2. Gestionar locaciones
 
 Menu de administracion:
 
@@ -279,13 +294,13 @@ Campos disponibles:
 - Longitud
 - Destacada
 
-## 3. Gestionar trabajos realizados
+### 3. Gestionar trabajos realizados
 
 Menu:
 
 - **Trabajos realizados**
 
-Se pueden:
+Se puede:
 
 - definir titulo y extracto
 - asignar imagen destacada
@@ -293,11 +308,11 @@ Se pueden:
 
 Estas imagenes alimentan la galeria del home.
 
-## 4. Gestionar galeria de Nosotros
+### 4. Gestionar galeria de Nosotros
 
 La pagina `Nosotros` tiene una metabox especifica para elegir sus propias imagenes, independientes del home.
 
-## 5. Gestionar leads
+### 5. Gestionar leads
 
 Menu:
 
@@ -305,7 +320,7 @@ Menu:
 
 Cada envio se guarda como un post del tipo `rt_form_entry`.
 
-## 6. Gestionar catalogo WooCommerce
+### 6. Gestionar catalogo WooCommerce
 
 WooCommerce sigue siendo la base administrativa de productos:
 
@@ -316,7 +331,7 @@ WooCommerce sigue siendo la base administrativa de productos:
 - atributos
 - precio informativo
 
-### PDFs por producto
+#### PDFs por producto
 
 En la pestaña **General** del producto aparecen 4 campos nuevos:
 
@@ -325,7 +340,7 @@ En la pestaña **General** del producto aparecen 4 campos nuevos:
 - `URL del PDF 2`
 - `Titulo del PDF 2`
 
-Estos documentos se muestran en la ficha de producto si estan cargados.
+El guardado se protege con nonce y los documentos se muestran en la ficha de producto si estan cargados.
 
 ## Flujo del catalogo WhatsApp
 
@@ -340,14 +355,17 @@ Se muestra un bloque comercial con:
 
 - documentos PDF si existen
 - input de cantidad
-- boton `Solicitar por WhatsApp`
+- boton `Anadir a la lista de cotizacion`
 
-El mensaje que se arma incluye:
+### Carrito reactivo global
 
-- nombre del producto
-- cantidad
-- SKU si existe
-- URL del producto
+El tema incluye un carrito flotante con Alpine.js:
+
+- persiste en `localStorage`
+- acumula productos entre paginas
+- permite quitar items o vaciar la lista
+- consolida los productos en un solo mensaje
+- envia la lista por WhatsApp
 
 ### Rutas deshabilitadas
 
@@ -357,6 +375,18 @@ En el flujo publico:
 - `checkout`
 
 Ambas se redirigen al catalogo o a la URL comercial definida.
+
+### Noindex
+
+Las paginas fantasma de WooCommerce reciben:
+
+- `noindex,nofollow`
+
+Aplicado a:
+
+- carrito
+- checkout
+- mi cuenta
 
 ## JavaScript del tema
 
@@ -369,7 +399,17 @@ Gestiona:
 - mapa interactivo de locaciones
 - lightbox de galerias
 - animaciones reveal
-- construccion dinamica del enlace de WhatsApp del producto
+
+### `assets/js/carrito-alpine.js`
+
+Gestiona:
+
+- store global Alpine `carrito`
+- persistencia local con `@alpinejs/persist`
+- agregado y eliminacion de productos
+- total reactivo de articulos
+- envio consolidado a WhatsApp
+- componente `rotecCatalogProduct(...)` para la ficha de producto
 
 ### `assets/js/admin-gallery.js`
 
@@ -383,7 +423,7 @@ Se usa en administracion para:
 
 ### `assets/css/main.css`
 
-Incluye toda la capa visual:
+Incluye:
 
 - variables de diseno
 - layout global
@@ -393,7 +433,9 @@ Incluye toda la capa visual:
 - mapas
 - galerias bento
 - WooCommerce
-- modulo catalogo WhatsApp
+- modulo de producto del catalogo
+- carrito flotante reactivo
+- utilidades como `[x-cloak]`
 
 ## Requisitos de instalacion
 
@@ -408,6 +450,7 @@ Incluye toda la capa visual:
 - logo configurado desde WordPress
 - icono del sitio configurado desde WordPress
 - imagenes reales cargadas en medios para reemplazar fallbacks
+- Node.js si se va a trabajar con Vite
 
 ## Instalacion
 
@@ -428,7 +471,7 @@ wp-content/themes/rotec-luxury
 
 4. Activar WooCommerce si se usara catalogo de productos.
 
-5. Revisar el numero configurado en la constante:
+5. Revisar el numero configurado en:
 
 ```php
 define('ROTEC_WHATSAPP', '524791018471');
@@ -477,13 +520,17 @@ Actualmente el proyecto **no incluye un registro propio del Customizer** para es
 
 ## Consideraciones tecnicas importantes
 
-### 1. Archivo legado
+### 1. Refactor OOP
 
-`inc/woocommerce-whatsapp.php` sigue existiendo pero no forma parte del flujo activo.
+La capa del catalogo WooCommerce ya fue movida a una clase PHP:
+
+- `Rotec_WooCommerce_Catalog`
+
+El resto del tema todavia conserva modulos procedurales, por lo que la migracion a OOP queda iniciada pero no completada en todo el proyecto.
 
 ### 2. Productos variables
 
-El catalogo WhatsApp actual esta pensado principalmente para productos simples. Si se requiere incluir variaciones seleccionadas en el mensaje final, hace falta extender la logica JS/PHP.
+El carrito Alpine actual esta preparado para catalogo basico. Si se quiere soportar variaciones elegidas por el usuario, hay que extender el payload del producto y la UI de seleccion.
 
 ### 3. Fallbacks de logo / favicon
 
@@ -495,16 +542,55 @@ Algunas imagenes fallback todavia dependen de URLs externas. Para un entorno pro
 
 ### 5. Cache de CSS
 
-El archivo `main.css` se encola con `time()` en el tema actual, lo que invalida cache en cada carga. Es util en desarrollo, pero en produccion conviene cambiarlo por una version fija.
+`main.css` ya no se encola con `time()`. Ahora se versiona con `filemtime`, lo que permite cache agresiva sin perder actualizacion automatica al modificar el archivo.
+
+### 6. Assets WooCommerce
+
+El tema descarga scripts y estilos WooCommerce innecesarios fuera del contexto del catalogo y desactiva `wc-cart-fragments` para evitar peticiones AJAX que ya no aportan al flujo comercial.
 
 ## Desarrollo y mantenimiento
 
-### Validacion rapida de sintaxis
+### Entorno Node y bundling
+
+El proyecto incluye un setup base con Vite:
+
+- `package.json`
+- `package-lock.json`
+- `vite.config.js`
+
+Instalacion:
+
+```powershell
+npm install
+```
+
+Desarrollo:
+
+```powershell
+npm run dev
+```
+
+Build:
+
+```powershell
+npm run build
+```
+
+La compilacion genera `dist/` con manifest y assets minificados. Hoy el tema sigue encolando los assets fuente de `assets/`; el pipeline Vite queda preparado para una integracion posterior con manifest si se desea completar la migracion.
+
+### Validacion rapida de sintaxis PHP
 
 Desde PowerShell:
 
 ```powershell
 Get-ChildItem -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }
+```
+
+### Validacion rapida de JavaScript
+
+```powershell
+node --check assets\js\carrito-alpine.js
+node --check assets\js\theme.js
 ```
 
 ### Inicializar repositorio Git
@@ -517,12 +603,12 @@ git commit -m "Initial commit: rotec-luxury theme"
 
 ## Recomendaciones futuras
 
-- registrar formalmente las imagenes del home en el Customizer o ACF
+- migrar CPTs y metaboxes restantes a OOP
+- integrar el manifest de Vite a los `enqueue` de WordPress
 - mover fallbacks externos a medios locales
-- ampliar soporte para productos variables en WhatsApp
-- agregar selector de medios para los PDFs en lugar de URL manual
-- limpiar archivos legados que ya no se usan
-- revisar estrategia de cache de assets para produccion
+- ampliar soporte para productos variables en Alpine
+- reemplazar URLs manuales de PDF por selector de medios
+- eliminar archivos legados que ya no se usan
 
 ## Licencia y autoria
 
@@ -539,5 +625,6 @@ Este tema combina:
 - galerias administrables
 - formulario de leads
 - catalogo WooCommerce convertido en canal de venta por WhatsApp
+- carrito reactivo persistente en frontend
 
 La arquitectura esta pensada para que el contenido se administre desde WordPress y la conversion comercial ocurra fuera del checkout, directamente en conversacion con el equipo de ventas.

@@ -31,6 +31,9 @@ add_action('after_setup_theme', 'rotec_theme_setup');
 
 function rotec_enqueue_assets(): void
 {
+    $main_css_version = filemtime(get_template_directory() . '/assets/css/main.css');
+    $main_css_version = false !== $main_css_version ? (string) $main_css_version : ROTEC_THEME_VERSION;
+
     wp_enqueue_style(
         'rotec-fonts',
         'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap',
@@ -49,7 +52,7 @@ function rotec_enqueue_assets(): void
         'rotec-main',
         get_template_directory_uri() . '/assets/css/main.css',
         ['rotec-style', 'rotec-fonts', 'rotec-leaflet'],
-        time()
+        $main_css_version
     );
 
     wp_enqueue_script(
