@@ -82,10 +82,33 @@ function rotec_enqueue_assets(): void
         ]
     );
 }
-add_action('wp_enqueue_scripts', 'rotec_enqueue_assets');
+add_action('wp_enqueue_scripts', 'rotec_enqueue_assets', 100);
+
+function rotec_force_theme_asset_priority(): void
+{
+    if (is_admin()) {
+        return;
+    }
+
+    $style_handles = [
+        'wp-block-library',
+        'wp-block-library-theme',
+        'classic-theme-styles',
+        'global-styles',
+    ];
+
+    foreach ($style_handles as $handle) {
+        wp_dequeue_style($handle);
+        wp_deregister_style($handle);
+    }
+}
+add_action('wp_enqueue_scripts', 'rotec_force_theme_asset_priority', 999);
 
 function rotec_body_classes(array $classes): array
 {
+    $classes[] = 'rotec-theme-active';
+    $classes[] = 'rotec-ui-lock';
+
     if (is_front_page()) {
         $classes[] = 'is-front-page';
     }
@@ -97,6 +120,8 @@ function rotec_body_classes(array $classes): array
     return $classes;
 }
 add_filter('body_class', 'rotec_body_classes');
+
+add_filter('should_load_separate_core_block_assets', '__return_false');
 
 function rotec_wc_styles(array $styles): array
 {

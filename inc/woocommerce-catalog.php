@@ -47,6 +47,7 @@ final class Rotec_WooCommerce_Catalog
         add_action('wp_footer', [$this, 'render_floating_cart'], 20);
         add_action('woocommerce_product_options_general_product_data', [$this, 'render_pdf_fields']);
         add_action('woocommerce_process_product_meta', [$this, 'save_pdf_fields']);
+        add_action('woocommerce_single_product_summary', [$this, 'render_summary_description_fallback'], 21);
         add_action('woocommerce_single_product_summary', [$this, 'render_product_module'], 35);
         add_action('template_redirect', [$this, 'redirect_disabled_pages']);
         add_filter('woocommerce_is_purchasable', [$this, 'make_products_non_purchasable'], 100, 2);
@@ -292,6 +293,11 @@ final class Rotec_WooCommerce_Catalog
             class="catalog-product-card"
             x-data="<?php echo esc_attr($product_x_data); ?>"
         >
+            <div class="catalog-product-card__intro">
+                <span class="section-kicker">Catalogo WhatsApp</span>
+                <h3>Arma tu solicitud en segundos</h3>
+            </div>
+
             <?php if (! empty($documents)) : ?>
                 <div class="catalog-product-documents">
                     <span class="catalog-product-documents__label">Documentos del producto</span>
@@ -307,18 +313,47 @@ final class Rotec_WooCommerce_Catalog
 
             <div class="catalog-product-actions">
                 <label class="catalog-product-qty">
-                    <span>Cantidad deseada</span>
+                    <span>Cantidad</span>
                     <input type="number" min="1" step="1" inputmode="numeric" x-model.number="cantidad">
                 </label>
 
                 <button class="button button--primary catalog-product-add" type="button" @click.prevent="agregar()">
-                    Anadir a la lista de cotizacion
+                    Agregar a mi pedido
                 </button>
             </div>
 
             <p class="catalog-product-note">
-                Tu seleccion se guarda en una lista persistente para enviarla por WhatsApp cuando termines.
+                Guarda este producto en tu lista y envia una sola solicitud por WhatsApp cuando termines de explorar el catalogo.
             </p>
+        </div>
+        <?php
+    }
+
+    public function render_summary_description_fallback(): void
+    {
+        global $post, $product;
+
+        if (
+            ! $post instanceof WP_Post ||
+            ! class_exists('WC_Product') ||
+            ! $product instanceof WC_Product ||
+            has_excerpt($product->get_id())
+        ) {
+            return;
+        }
+
+        $summary = wp_trim_words(
+            wp_strip_all_tags((string) $post->post_content),
+            42,
+            '...'
+        );
+
+        if ('' === trim($summary)) {
+            return;
+        }
+        ?>
+        <div class="woocommerce-product-details__short-description catalog-product-description-fallback">
+            <p><?php echo esc_html($summary); ?></p>
         </div>
         <?php
     }
