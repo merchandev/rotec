@@ -18,7 +18,7 @@ while (have_posts()) :
     
     // Fallback if no image is set for Hero
     if (empty($image_url)) {
-        $image_url = get_template_directory_uri() . '/assets/vendor/leaflet/images/layers.png'; 
+        $image_url = 'https://rotecnuevo-com.us.stackstaging.com/wp-content/uploads/2026/03/Galeria-ROTEC-Trabajos-28.jpg'; 
     }
 
     $locations         = rotec_get_featured_locations(-1);
@@ -65,8 +65,8 @@ while (have_posts()) :
     $quality_image_id  = (int) ($gallery_media_items[2]['image_id'] ?? $detail_image_id);
     $office_count      = count($locations);
     $story_tags        = [
-        'Acabados clasicos europeos',
-        'Estilos contemporaneos',
+        'Acabados clásicos europeos',
+        'Estilos contemporáneos',
         'Zonas residenciales',
         'Desarrollos urbanos',
     ];
@@ -77,26 +77,26 @@ while (have_posts()) :
         ],
         [
             'value' => 'Internacional',
-            'label' => 'Fabricacion y revestimientos especializados',
+            'label' => 'Fabricación y revestimientos especializados',
         ],
         [
             'value' => $office_count > 0 ? sprintf('%02d', $office_count) : 'Cobertura',
-            'label' => $office_count > 0 ? 'Oficinas destacadas' : 'Atencion comercial',
+            'label' => $office_count > 0 ? 'Oficinas destacadas' : 'Atención comercial',
         ],
     ];
     $quality_points    = [
         [
-            'title' => 'Pruebas ASTM de abrasion',
-            'text'  => 'Evaluacion de resistencia y desempeno para superficies de alto uso.',
+            'title' => 'Pruebas ASTM de abrasión',
+            'text'  => 'Evaluación de resistencia y desempeño para superficies de alto uso.',
             'icon'  => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
         ],
         [
             'title' => 'Color estable frente a rayos ultravioleta',
-            'text'  => 'Formulaciones pensadas para conservar la apariencia del acabado por mas tiempo.',
+            'text'  => 'Formulaciones pensadas para conservar la apariencia del acabado por más tiempo.',
             'icon'  => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
         ],
         [
-            'title' => 'Controles de calidad en toda la produccion',
+            'title' => 'Controles de calidad en toda la producción',
             'text'  => 'Revision constante para mantener consistencia en cada lote fabricado.',
             'icon'  => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
         ],
@@ -111,10 +111,10 @@ while (have_posts()) :
             <div class="about-story__content" data-reveal>
                 <div class="section-heading">
                     <span class="section-kicker">Nuestra Historia</span>
-                    <h2>Somos una empresa internacional que inicio operaciones en el ano 1999.</h2>
+                    <h2>Somos una empresa internacional que inició operaciones en el año 1999.</h2>
                 </div>
                 
-                <p class="about-story__lead">Nuestra principal actividad es la fabricacion de productos quimicos y revestimientos para la decoracion del concreto; ofreciendo una nueva alternativa en la instalacion de pisos arquitectonicos.</p>
+                <p class="about-story__lead">Nuestra principal actividad es la fabricación de productos químicos y revestimientos para la decoración del concreto; ofreciendo una nueva alternativa en la instalación de pisos arquitectónicos.</p>
                 
                 <div class="prose">
                     <p>Las soluciones Rotec se adaptan a zonas residenciales, centros comerciales y grandes desarrollos urbanos, conservando la identidad de su entorno y elevando la presencia visual del concreto decorativo.</p>
@@ -126,14 +126,6 @@ while (have_posts()) :
                     <?php endforeach; ?>
                 </div>
 
-                <div class="about-story__stats">
-                    <?php foreach ($story_stats as $story_stat) : ?>
-                        <article class="about-story__stat">
-                            <strong><?php echo esc_html($story_stat['value']); ?></strong>
-                            <span><?php echo esc_html($story_stat['label']); ?></span>
-                        </article>
-                    <?php endforeach; ?>
-                </div>
 
                 <div class="about-story__actions">
                     <a class="button button--primary" href="<?php echo esc_url(rotec_get_page_url('contacto')); ?>">Inicia tu proyecto</a>
@@ -142,11 +134,7 @@ while (have_posts()) :
 
             <div class="about-story__visual" data-reveal>
                 <div class="about-story__frame about-story__frame--primary">
-                    <?php if ($story_image_id > 0) : ?>
-                        <?php echo wp_get_attachment_image($story_image_id, 'large', false, ['loading' => 'lazy', 'decoding' => 'async', 'alt' => 'Historia Rotec']); ?>
-                    <?php else : ?>
-                        <div class="media-placeholder media-placeholder--portrait"></div>
-                    <?php endif; ?>
+                    <img src="https://rotecnuevo-com.us.stackstaging.com/wp-content/uploads/2026/03/Galeria-ROTEC-Trabajos-2.jpeg" loading="lazy" decoding="async" alt="Historia Rotec">
                 </div>
 
                 <div class="about-story__stamp">
@@ -160,9 +148,9 @@ while (have_posts()) :
     <section class="section dark-band about-promise">
         <div class="container about-promise__panel" data-reveal>
             <div class="about-promise__brand">
-                <?php if ($logo_html !== '') : ?>
-                    <div class="brand-logo--inverted"><?php echo $logo_html; ?></div>
-                <?php endif; ?>
+                <div class="brand-logo--inverted">
+                    <img class="brand-logo brand-logo--footer" src="https://rotecnuevo-com.us.stackstaging.com/wp-content/uploads/2026/03/Rotec-Logo-W-300x110-1.png" alt="ROTEC">
+                </div>
             </div>
 
             <div class="about-promise__copy">
@@ -201,18 +189,14 @@ while (have_posts()) :
                 </div>
 
                 <div class="about-quality__actions">
-                    <p class="about-quality__footnote">Nuestros productos han contribuido al embellecimiento de obras en <?php echo esc_html($coverage_countries); ?>.</p>
+                    <p class="about-quality__footnote" style="margin-bottom: 1.5rem;">Nuestros productos han contribuido al embellecimiento de obras en <?php echo esc_html($coverage_countries); ?>.</p>
                     <a class="button button--primary" href="<?php echo esc_url(rotec_get_page_url('contacto')); ?>">Solicita una muestra</a>
                 </div>
             </div>
 
             <div class="about-quality__visual" data-reveal>
                 <div class="about-quality__media">
-                    <?php if ($quality_image_id > 0) : ?>
-                        <?php echo wp_get_attachment_image($quality_image_id, 'large', false, ['loading' => 'lazy', 'decoding' => 'async', 'alt' => 'Garantia Rotec']); ?>
-                    <?php else : ?>
-                        <div class="media-placeholder media-placeholder--portrait"></div>
-                    <?php endif; ?>
+                    <img src="https://rotecnuevo-com.us.stackstaging.com/wp-content/uploads/2026/03/Galeria-ROTEC-Trabajos-12.jpg" loading="lazy" decoding="async" alt="Garantia Rotec">
                 </div>
 
                 <div class="about-quality__badge">
@@ -232,14 +216,11 @@ while (have_posts()) :
                     <p>Selecciona imagenes distintas desde la Biblioteca de Medios y esta seccion construye automaticamente una reticula mas expresiva para presentar las obras.</p>
                 </div>
 
-                <aside class="about-gallery__note">
-                    <strong>Editable desde Medios</strong>
-                    <p>La galeria de esta pagina es independiente del home, para que puedas mostrar referencias distintas en Nosotros.</p>
-                </aside>
+
             </div>
 
             <div class="about-gallery__frame" data-reveal>
-                <div class="bento-gallery" id="nosotros-bento-gallery" data-version="1.2.1">
+                <div class="bento-grid bento-grid--symmetric bento-gallery" id="nosotros-bento-gallery" data-version="1.2.1">
                     <?php if (! empty($gallery_media_items)) : ?>
                         <?php foreach ($gallery_media_items as $index => $media_item) : ?>
                             <?php
@@ -257,7 +238,7 @@ while (have_posts()) :
                             ?>
                             <button
                                 type="button"
-                                class="bento-item<?php echo $image_html === '' ? ' bento-item--placeholder' : ''; ?>"
+                                class="bento-item bento-gallery__item<?php echo $image_html === '' ? ' bento-item--placeholder' : ''; ?>"
                                 <?php echo $index >= 10 ? 'style="display: none;" data-gallery-hidden="true"' : ''; ?>
                                 data-gallery-lightbox-item
                                 data-gallery-src="<?php echo esc_url((string) ($media_item['full_url'] ?? '')); ?>"
@@ -290,7 +271,7 @@ while (have_posts()) :
             </div>
 
             <?php if (count($gallery_media_items) > 10) : ?>
-                <div class="about-gallery__actions">
+                <div class="about-gallery__actions section-actions section-actions--center">
                     <button type="button" class="button button--primary" id="rotec-load-more-btn-nosotros">
                         Ver m&aacute;s obras
                     </button>
@@ -336,26 +317,13 @@ while (have_posts()) :
                     <p>En cada una de nuestras ubicaciones, nos esforzamos por brindar un excelente servicio y satisfacer las necesidades de nuestros clientes. Esperamos recibirte en cualquiera de nuestras oficinas para atenderte personalmente y ofrecerte soluciones adaptadas a tus requerimientos.</p>
                 </div>
 
-                <div class="about-offices__stats">
-                    <article>
-                        <strong><?php echo esc_html($office_count > 0 ? sprintf('%02d', $office_count) : '00'); ?></strong>
-                        <span>Ubicaciones destacadas</span>
-                    </article>
-                    <article>
-                        <strong>Atencion personal</strong>
-                        <span>Servicio cercano y soluciones adaptadas a cada proyecto.</span>
-                    </article>
-                    <article>
-                        <strong>Google Maps</strong>
-                        <span>Ruta directa, telefono, correo y datos actualizados por sucursal.</span>
-                    </article>
-                </div>
+
             </div>
 
             <?php if (! empty($locations)) : ?>
-                <div class="locations-layout about-offices__layout">
-                    <div class="locations-panel about-offices__panel" data-reveal>
-                        <div class="locations-search about-offices__search">
+                <div class="locations-layout">
+                    <div class="locations-panel" data-reveal>
+                        <div class="locations-search">
                             <label class="locations-search__field" for="locations-search-nosotros">
                                 <span>Buscar tu ciudad</span>
                                 <input
@@ -373,7 +341,7 @@ while (have_posts()) :
                         <div class="locations-list" data-reveal-group>
                             <?php foreach ($locations as $index => $location) : ?>
                                 <?php $data = rotec_get_location_data($location); ?>
-                                <article class="location-card<?php echo 0 === $index ? ' is-active' : ''; ?> about-office-card" data-location-card data-reveal>
+                                <article class="location-card<?php echo 0 === $index ? ' is-active' : ''; ?>" data-location-card data-reveal>
                                     <button
                                         type="button"
                                         class="location-card__select"
@@ -413,7 +381,7 @@ while (have_posts()) :
                         <p class="locations-empty" hidden data-location-empty>No encontramos una sucursal con ese criterio.</p>
                     </div>
 
-                    <div class="map-shell about-offices__map" data-reveal>
+                    <div class="map-shell" data-reveal>
                         <div class="map-shell__header">
                             <span class="section-kicker">Mapa de sucursales</span>
                             <h3 data-location-map-title><?php echo esc_html($default_location['title'] ?? 'Rotec'); ?></h3>

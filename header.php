@@ -39,6 +39,7 @@ $shop_url    = class_exists('WooCommerce') ? rotec_get_catalog_shop_url() : '';
             <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" data-menu-toggle>
                 <span></span>
                 <span></span>
+                <span></span>
             </button>
 
             <nav id="site-navigation" class="site-navigation" data-menu-panel>
@@ -54,13 +55,10 @@ $shop_url    = class_exists('WooCommerce') ? rotec_get_catalog_shop_url() : '';
                 ?>
 
                 <div class="nav-actions">
-                    <a class="button button--ghost" href="<?php echo esc_url(rotec_get_page_url('nosotros')); ?>">Nosotros</a>
-                    <a class="button button--primary" href="<?php echo esc_url(rotec_get_page_url('contacto')); ?>">Contacto</a>
                     <?php if ($shop_url !== '') : ?>
-                        <a class="cart-link cart-link--catalog" href="<?php echo esc_url($shop_url); ?>">
-                            <span>Catalogo</span>
-                        </a>
+                        <a class="button button--ghost" href="<?php echo esc_url($shop_url); ?>">Tienda</a>
                     <?php endif; ?>
+                    <a class="button button--primary" href="<?php echo esc_url(rotec_get_page_url('contacto')); ?>">Contacto</a>
                 </div>
             </nav>
         </div>

@@ -7,6 +7,7 @@ if (! defined('ABSPATH')) {
 
 $footer_locations = rotec_get_featured_locations(3);
 $rotec_logo       = rotec_get_footer_logo_url();
+$footer_shop_url  = class_exists('WooCommerce') ? rotec_get_catalog_shop_url() : '';
 ?>
 </main>
 
@@ -14,9 +15,15 @@ $rotec_logo       = rotec_get_footer_logo_url();
     <div class="container footer-grid">
         <div class="footer-brand">
             <a class="brand-link brand-link--logo" href="<?php echo esc_url(home_url('/')); ?>">
-                <img class="brand-logo brand-logo--footer" src="<?php echo esc_url($rotec_logo); ?>" alt="<?php echo esc_attr(get_bloginfo('name')); ?>">
+                <img class="brand-logo brand-logo--footer" src="<?php echo esc_url(site_url('/wp-content/uploads/2026/03/Rotec-Logo-W-300x110-1.png')); ?>" alt="<?php echo esc_attr(get_bloginfo('name')); ?>">
             </a>
             <p>Fabricacion, asesoria tecnica y cobertura comercial para proyectos de concreto decorativo.</p>
+            <div class="footer-brand__actions">
+                <a class="button button--primary" href="<?php echo esc_url(rotec_get_page_url('contacto')); ?>">Solicitar asesoria</a>
+                <?php if ($footer_shop_url !== '') : ?>
+                    <a class="button button--ghost" href="<?php echo esc_url($footer_shop_url); ?>">Ver catalogo</a>
+                <?php endif; ?>
+            </div>
         </div>
 
         <div class="footer-nav">
@@ -33,19 +40,7 @@ $rotec_logo       = rotec_get_footer_logo_url();
             ?>
         </div>
 
-        <div class="footer-contact">
-            <h3>Locaciones destacadas</h3>
-            <ul class="footer-location-list">
-                <?php foreach ($footer_locations as $location) : ?>
-                    <?php $data = rotec_get_location_data($location); ?>
-                    <li>
-                        <strong><?php echo esc_html($data['title']); ?></strong>
-                        <span><?php echo esc_html($data['address']); ?></span>
-                        <a href="tel:<?php echo esc_attr($data['phone_href']); ?>"><?php echo esc_html($data['phone']); ?></a>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-        </div>
+
     </div>
 
     <div class="container footer-bottom">

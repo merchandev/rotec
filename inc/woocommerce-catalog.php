@@ -33,6 +33,26 @@ final class Rotec_WooCommerce_Catalog
         return rotec_get_page_url('contacto', home_url('/'));
     }
 
+    public static function build_whatsapp_url(string $product_name, string $product_url = '', string $sku = ''): string
+    {
+        $phone   = self::get_whatsapp_number();
+        $message = "Hola equipo Rotec,\n";
+        $message .= "Me interesa obtener información y cotización sobre el siguiente producto:\n\n";
+        $message .= 'Producto: *' . $product_name . '*';
+
+        if ('' !== $sku) {
+            $message .= " (SKU: " . $sku . ")";
+        }
+
+        if ('' !== $product_url) {
+            $message .= "\nEnlace: " . $product_url;
+        }
+
+        $message .= "\n\nQuedo atento a su respuesta y asesoría. ¡Gracias!";
+
+        return 'https://api.whatsapp.com/send?phone=' . urlencode($phone) . '&text=' . rawurlencode($message);
+    }
+
     public function bootstrap(): void
     {
         if (! class_exists('WooCommerce')) {
@@ -40,6 +60,9 @@ final class Rotec_WooCommerce_Catalog
         }
 
         remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_add_to_cart', 30);
+        // Eliminar el precio completamente — no se re-agrega para evitar el <p class="price"></p> vacío
+        remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_price', 10);
+
 
         add_action('wp_enqueue_scripts', [$this, 'enqueue_frontend_assets'], 20);
         add_action('wp_enqueue_scripts', [$this, 'maybe_unload_woocommerce_assets'], 100);
@@ -47,11 +70,14 @@ final class Rotec_WooCommerce_Catalog
         add_action('wp_footer', [$this, 'render_floating_cart'], 20);
         add_action('woocommerce_product_options_general_product_data', [$this, 'render_pdf_fields']);
         add_action('woocommerce_process_product_meta', [$this, 'save_pdf_fields']);
-        add_action('woocommerce_single_product_summary', [$this, 'render_summary_description_fallback'], 21);
+        // add_action('woocommerce_single_product_summary', [$this, 'render_summary_description_fallback'], 21);
         add_action('woocommerce_single_product_summary', [$this, 'render_product_module'], 35);
         add_action('template_redirect', [$this, 'redirect_disabled_pages']);
         add_filter('woocommerce_is_purchasable', [$this, 'make_products_non_purchasable'], 100, 2);
         add_filter('woocommerce_loop_add_to_cart_link', [$this, 'render_loop_product_link'], 10, 3);
+        // Reemplaza el meta de categoría: elimina el hook nativo y agrega la versión sin enlaces
+        remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_meta', 40);
+        add_action('woocommerce_single_product_summary', [$this, 'replace_posted_in_links'], 40);
     }
 
     public function enqueue_frontend_assets(): void
@@ -61,31 +87,22 @@ final class Rotec_WooCommerce_Catalog
         }
 
         wp_enqueue_script(
-            'alpine-persist',
-            'https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.x.x/dist/cdn.min.js',
-            [],
-            null,
-            true
-        );
-        wp_script_add_data('alpine-persist', 'defer', true);
-
-        wp_enqueue_script(
-            'alpine-core',
-            'https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js',
-            ['alpine-persist'],
-            null,
-            true
-        );
-        wp_script_add_data('alpine-core', 'defer', true);
-
-        wp_enqueue_script(
             'rotec-carrito-alpine',
             get_template_directory_uri() . '/assets/js/carrito-alpine.js',
-            ['alpine-core'],
+            [],
             ROTEC_THEME_VERSION,
             true
         );
         wp_script_add_data('rotec-carrito-alpine', 'defer', true);
+
+        wp_enqueue_script(
+            'alpine-core',
+            'https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js',
+            ['rotec-carrito-alpine'],
+            null,
+            true
+        );
+        wp_script_add_data('alpine-core', 'defer', true);
 
         wp_localize_script(
             'rotec-carrito-alpine',
@@ -174,6 +191,36 @@ final class Rotec_WooCommerce_Catalog
         unset($product);
 
         return false;
+    }
+
+    /**
+     * Reemplaza los enlaces <a> de la sección "Categoría:" en el meta del producto
+     * por texto plano, usando un output buffer sobre woocommerce_template_single_meta.
+     */
+    public function replace_posted_in_links(): void
+    {
+        global $product;
+
+        if (! class_exists('WC_Product') || ! $product instanceof WC_Product) {
+            return;
+        }
+
+        // Capturamos el HTML del meta original
+        ob_start();
+        woocommerce_template_single_meta();
+        $html = (string) ob_get_clean();
+
+        // Dentro del span.posted_in reemplazamos <a ...>Texto</a> por solo Texto
+        $html = preg_replace_callback(
+            '/<span class="posted_in">(.*?)<\/span>/s',
+            static function (array $m): string {
+                $inner = preg_replace('/<a[^>]*>(.*?)<\/a>/s', '$1', $m[1]);
+                return '<span class="posted_in">' . $inner . '</span>';
+            },
+            $html
+        );
+
+        echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
     }
 
     public function render_loop_product_link(string $html, $product, array $args): string
@@ -276,31 +323,29 @@ final class Rotec_WooCommerce_Catalog
         }
 
         $product_name = (string) $product->get_name();
-        $product_url = get_permalink($product->get_id());
-        $product_payload = [
-            'id'     => $product->get_id(),
-            'nombre' => $product_name,
-            'sku'    => (string) $product->get_sku(),
-            'url'    => is_string($product_url) ? $product_url : '',
-        ];
-        $product_x_data = sprintf(
-            'rotecCatalogProduct(%s)',
-            wp_json_encode($product_payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
-        );
-        $documents = $this->get_product_documents($product->get_id());
+        $product_url  = get_permalink($product->get_id());
+        $product_url  = is_string($product_url) ? $product_url : '';
+        $product_sku  = (string) $product->get_sku();
+        $whatsapp_url = self::build_whatsapp_url($product_name, $product_url, $product_sku);
+        $documents    = $this->get_product_documents($product->get_id());
         ?>
-        <div
-            class="catalog-product-card"
-            x-data="<?php echo esc_attr($product_x_data); ?>"
-        >
+        <div class="catalog-product-card">
             <div class="catalog-product-card__intro">
-                <span class="section-kicker">Catalogo WhatsApp</span>
+                <span class="section-kicker">Solicitar por WhatsApp</span>
                 <h3>Arma tu solicitud en segundos</h3>
+                <p>Haz clic en el botón y te conectaremos directamente con nuestro equipo comercial con la información de este producto ya incluida.</p>
+            </div>
+
+            <div class="catalog-product-card__highlights" aria-label="Ventajas del flujo comercial">
+                <span>Respuesta inmediata</span>
+                <span>Asesoría personalizada</span>
+                <span><?php echo ! empty($documents) ? esc_html(count($documents) . ' documento' . (1 === count($documents) ? '' : 's')) : 'Soporte técnico'; ?></span>
             </div>
 
             <?php if (! empty($documents)) : ?>
                 <div class="catalog-product-documents">
                     <span class="catalog-product-documents__label">Documentos del producto</span>
+                    <p style="font-size: 0.8rem; color: var(--text-soft); margin: 4px 0 14px; line-height: 1.4;">Obtener más información técnica detallada del producto.</p>
                     <div class="catalog-product-documents__links">
                         <?php foreach ($documents as $document) : ?>
                             <a class="catalog-product-doc" href="<?php echo esc_url((string) $document['url']); ?>" target="_blank" rel="noopener">
@@ -311,19 +356,20 @@ final class Rotec_WooCommerce_Catalog
                 </div>
             <?php endif; ?>
 
-            <div class="catalog-product-actions">
-                <label class="catalog-product-qty">
-                    <span>Cantidad</span>
-                    <input type="number" min="1" step="1" inputmode="numeric" x-model.number="cantidad">
-                </label>
-
-                <button class="button button--primary catalog-product-add" type="button" @click.prevent="agregar()">
-                    Agregar a mi pedido
-                </button>
+            <div class="catalog-product-actions catalog-product-actions--single">
+                <a
+                    class="button button--whatsapp catalog-product-add"
+                    href="<?php echo esc_url($whatsapp_url); ?>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                    Solicitar información por WhatsApp
+                </a>
             </div>
 
             <p class="catalog-product-note">
-                Guarda este producto en tu lista y envia una sola solicitud por WhatsApp cuando termines de explorar el catalogo.
+                &#128179; Te responderemos con precios, disponibilidad y asesoría técnica personalizada.
             </p>
         </div>
         <?php
@@ -368,13 +414,13 @@ final class Rotec_WooCommerce_Catalog
             <button
                 class="catalog-quote__toggle"
                 type="button"
-                x-show="$store.carrito.totalArticulos > 0"
+                x-show="$store.carrito && $store.carrito.totalArticulos > 0"
                 x-transition.opacity.scale
                 @click="abierto = true"
                 aria-controls="rotec-catalog-quote-panel"
             >
                 <span>Ver pedido</span>
-                <strong x-text="$store.carrito.totalArticulos"></strong>
+                <strong x-text="$store.carrito ? $store.carrito.totalArticulos : 0"></strong>
             </button>
 
             <div
@@ -404,12 +450,12 @@ final class Rotec_WooCommerce_Catalog
                     </div>
 
                     <div class="catalog-quote__body">
-                        <template x-if="$store.carrito.items.length === 0">
+                        <template x-if="! $store.carrito || $store.carrito.items.length === 0">
                             <p class="catalog-quote__empty">No tienes productos en tu lista de cotizacion.</p>
                         </template>
 
-                        <ul class="catalog-quote__list" x-show="$store.carrito.items.length > 0">
-                            <template x-for="(item, index) in $store.carrito.items" :key="item.key || index">
+                        <ul class="catalog-quote__list" x-show="$store.carrito && $store.carrito.items.length > 0">
+                            <template x-for="(item, index) in ($store.carrito ? $store.carrito.items : [])" :key="item.key || index">
                                 <li class="catalog-quote__item">
                                     <div class="catalog-quote__item-copy">
                                         <strong x-text="item.nombre"></strong>
@@ -431,14 +477,14 @@ final class Rotec_WooCommerce_Catalog
 
                     <div class="catalog-quote__footer">
                         <button class="button button--ghost" type="button" @click="abierto = false">Seguir viendo</button>
-                        <button class="button button--ghost" type="button" x-show="$store.carrito.items.length > 0" @click="$store.carrito.vaciar()">
+                        <button class="button button--ghost" type="button" x-show="$store.carrito && $store.carrito.items.length > 0" @click="$store.carrito && $store.carrito.vaciar()">
                             Vaciar lista
                         </button>
                         <button
                             class="button button--primary"
                             type="button"
-                            x-show="$store.carrito.items.length > 0"
-                            @click="$store.carrito.enviarWhatsApp(); abierto = false"
+                            x-show="$store.carrito && $store.carrito.items.length > 0"
+                            @click="$store.carrito && ($store.carrito.enviarWhatsApp(), abierto = false)"
                         >
                             Enviar por WhatsApp
                         </button>

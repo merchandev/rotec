@@ -8,6 +8,45 @@ if (! defined('ABSPATH')) {
 function rotec_register_post_types(): void
 {
     register_post_type(
+        'rt_seminar',
+        [
+            'labels'              => [
+                'name'                  => 'Seminarios',
+                'singular_name'         => 'Seminario',
+                'menu_name'             => 'Seminarios',
+                'add_new'               => 'Agregar seminario',
+                'add_new_item'          => 'Agregar seminario',
+                'edit_item'             => 'Editar seminario',
+                'new_item'              => 'Nuevo seminario',
+                'view_item'             => 'Ver seminario',
+                'view_items'            => 'Ver seminarios',
+                'search_items'          => 'Buscar seminarios',
+                'not_found'             => 'No se encontraron seminarios',
+                'not_found_in_trash'    => 'No hay seminarios en la papelera',
+                'all_items'             => 'Todos los seminarios',
+                'archives'              => 'Archivo de seminarios',
+                'featured_image'        => 'Imagen destacada del seminario',
+                'set_featured_image'    => 'Seleccionar imagen destacada',
+                'remove_featured_image' => 'Quitar imagen destacada',
+            ],
+            'public'              => true,
+            'publicly_queryable'  => true,
+            'show_ui'             => true,
+            'show_in_menu'        => true,
+            'show_in_rest'        => true,
+            'menu_icon'           => 'dashicons-welcome-learn-more',
+            'menu_position'       => 24,
+            'supports'            => ['title', 'editor', 'excerpt', 'thumbnail', 'page-attributes'],
+            'has_archive'         => 'seminarios',
+            'rewrite'             => [
+                'slug'       => 'seminarios',
+                'with_front' => false,
+            ],
+            'exclude_from_search' => false,
+        ]
+    );
+
+    register_post_type(
         'rt_location',
         [
             'labels'              => [
@@ -94,6 +133,39 @@ function rotec_register_post_types(): void
 }
 add_action('init', 'rotec_register_post_types');
 
+function rotec_flush_theme_rewrite_rules(): void
+{
+    rotec_register_post_types();
+    flush_rewrite_rules(false);
+    update_option('rotec_rewrite_version', '20260421-seminars');
+}
+add_action('after_switch_theme', 'rotec_flush_theme_rewrite_rules');
+
+function rotec_maybe_flush_theme_rewrite_rules(): void
+{
+    if (get_option('rotec_rewrite_version') === '20260421-seminars') {
+        return;
+    }
+
+    flush_rewrite_rules(false);
+    update_option('rotec_rewrite_version', '20260421-seminars');
+}
+add_action('init', 'rotec_maybe_flush_theme_rewrite_rules', 99);
+
+function rotec_seminar_columns(array $columns): array
+{
+    return [
+        'cb'               => $columns['cb'],
+        'title'            => 'Seminario',
+        'seminar_date'     => 'Fecha',
+        'seminar_city'     => 'Ciudad',
+        'seminar_schedule' => 'Horario',
+        'featured'         => 'Destacado',
+        'thumbnail'        => 'Imagen',
+    ];
+}
+add_filter('manage_rt_seminar_posts_columns', 'rotec_seminar_columns');
+
 function rotec_location_columns(array $columns): array
 {
     return [
@@ -155,6 +227,26 @@ function rotec_render_custom_columns(string $column, int $post_id): void
         }
     }
 
+    if ('rt_seminar' === get_post_type($post_id)) {
+        switch ($column) {
+            case 'seminar_date':
+                echo esc_html(rotec_get_seminar_date_label($post_id, true));
+                break;
+            case 'seminar_city':
+                echo esc_html(rotec_get_location_meta($post_id, 'city'));
+                break;
+            case 'seminar_schedule':
+                echo esc_html(rotec_get_location_meta($post_id, 'schedule'));
+                break;
+            case 'featured':
+                echo '1' === rotec_get_location_meta($post_id, 'featured') ? 'Si' : 'No';
+                break;
+            case 'thumbnail':
+                echo get_the_post_thumbnail($post_id, [72, 72]);
+                break;
+        }
+    }
+
     if ('rt_gallery_item' === get_post_type($post_id)) {
         switch ($column) {
             case 'thumbnail':
@@ -175,9 +267,39 @@ function rotec_render_custom_columns(string $column, int $post_id): void
                 echo esc_html(rotec_get_location_meta($post_id, 'lead_phone'));
                 break;
             case 'service':
-                echo esc_html(rotec_get_location_meta($post_id, 'lead_service'));
+                $context = rotec_get_location_meta($post_id, 'lead_context');
+                $label   = 'seminario' === $context
+                    ? rotec_get_location_meta($post_id, 'lead_event', 'Registro de seminario')
+                    : rotec_get_location_meta($post_id, 'lead_service');
+                echo esc_html($label);
                 break;
         }
     }
 }
 add_action('manage_posts_custom_column', 'rotec_render_custom_columns', 10, 2);
+
+function rotec_order_seminars_by_date(WP_Query $query): void
+{
+    if ('rt_seminar' !== $query->get('post_type')) {
+        return;
+    }
+
+    if (is_admin()) {
+        $query->set('meta_key', 'start_date');
+        $query->set('orderby', 'meta_value');
+        $query->set('meta_type', 'DATE');
+        $query->set('order', 'ASC');
+        return;
+    }
+
+    if (! $query->is_main_query() || ! $query->is_post_type_archive('rt_seminar')) {
+        return;
+    }
+
+    $query->set('posts_per_page', -1);
+    $query->set('meta_key', 'start_date');
+    $query->set('orderby', 'meta_value');
+    $query->set('meta_type', 'DATE');
+    $query->set('order', 'ASC');
+}
+add_action('pre_get_posts', 'rotec_order_seminars_by_date');

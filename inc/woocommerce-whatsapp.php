@@ -29,7 +29,7 @@ function rotec_whatsapp_checkout_button(): void {
 
     $phone = '524791018471';
     // Mensaje base
-    $message = "Hola equipo Rotec! 👋\nMe interesa formalizar una compra de los siguientes productos:\n\n";
+    $message = "Hola equipo Rotec,\nMe interesa formalizar una compra de los siguientes productos:\n\n";
 
     // Recorrer el carrito
     foreach ($cart->get_cart() as $cart_item_key => $cart_item) {
@@ -43,7 +43,7 @@ function rotec_whatsapp_checkout_button(): void {
         $price_float = wc_get_price_to_display($product, ['qty' => 1]);
         $price = wp_strip_all_tags(wc_price($price_float));
         
-        $message .= "🛒 {$qty}x {$name} ({$price})\n";
+        $message .= "- {$qty}x {$name} ({$price})\n";
     }
 
     $total = wp_strip_all_tags(wc_price(WC()->cart->get_total('edit')));

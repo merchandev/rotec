@@ -12,6 +12,7 @@ function rotec_seed_theme_content(): void
     }
 
     $pages = rotec_seed_pages();
+    rotec_seed_seminars();
     rotec_seed_locations();
     rotec_seed_gallery_items();
     rotec_seed_navigation($pages);
@@ -29,6 +30,19 @@ function rotec_seed_required_pages_missing(): bool
     return false;
 }
 
+function rotec_seed_seminars_missing(): bool
+{
+    $existing = get_posts(
+        [
+            'post_type'      => 'rt_seminar',
+            'posts_per_page' => 1,
+            'post_status'    => 'any',
+        ]
+    );
+
+    return empty($existing);
+}
+
 function rotec_mark_seed_pending(): void
 {
     update_option('rotec_seed_pending', '1');
@@ -43,7 +57,7 @@ function rotec_maybe_seed_theme_content(): void
 
     $pending = '1' === (string) get_option('rotec_seed_pending', '0');
 
-    if (! $pending && ! rotec_seed_required_pages_missing()) {
+    if (! $pending && ! rotec_seed_required_pages_missing() && ! rotec_seed_seminars_missing()) {
         return;
     }
 
@@ -64,13 +78,13 @@ function rotec_seed_pages(): array
         'nosotros' => [
             'title'    => 'Nosotros',
             'slug'     => 'nosotros',
-            'content'  => '<p>En Rotec fabricamos productos quimicos y revestimientos para el concreto decorativo orientados a durabilidad, imagen y desempeno en obra. Nuestro trabajo esta enfocado en ofrecer soluciones para proyectos residenciales, comerciales y urbanos.</p><p>Acompanamos a distribuidores, constructores, arquitectos y aplicadores con atencion comercial, asesoria tecnica y sistemas pensados para proteger, sellar, decorar y mejorar la presentacion final de cada superficie.</p>',
+            'content'  => '<p>En Rotec fabricamos productos químicos y revestimientos para el concreto decorativo orientados a durabilidad, imagen y desempeño en obra. Nuestro trabajo está enfocado en ofrecer soluciones para proyectos residenciales, comerciales y urbanos.</p><p>Acompañamos a distribuidores, constructores, arquitectos y aplicadores con atención comercial, asesoría técnica y sistemas pensados para proteger, sellar, decorar y mejorar la presentación final de cada superficie.</p>',
             'template' => 'templates/page-nosotros.php',
         ],
         'contacto' => [
             'title'    => 'Contacto',
             'slug'     => 'contacto',
-            'content'  => '<p>Contacta al equipo de Rotec para solicitar cotizacion, asesoria tecnica, informacion comercial o atencion para distribuidores. Podemos ayudarte a identificar la solucion adecuada segun el tipo de superficie y proyecto.</p>',
+            'content'  => '<p>Contacta al equipo de Rotec para solicitar cotización, asesoría técnica, información comercial o atención para distribuidores. Podemos ayudarte a identificar la solución adecuada según el tipo de superficie y proyecto.</p>',
             'template' => 'templates/page-contacto.php',
         ],
     ];
@@ -110,6 +124,114 @@ function rotec_seed_pages(): array
     }
 
     return $created;
+}
+
+function rotec_seed_seminars(): void
+{
+    if (! rotec_seed_seminars_missing()) {
+        return;
+    }
+
+    $seminars = [
+        [
+            'title'   => 'Seminario Rotec Toluca',
+            'slug'    => 'seminario-rotec-toluca',
+            'excerpt' => 'Sesión intensiva para profesionales del concreto decorativo con enfoque técnico, práctico y comercial.',
+            'content' => '<p>Seminario presencial orientado a aplicadores, distribuidores y profesionales que buscan fortalecer su ejecución de sistemas decorativos sobre concreto.</p><p>Durante la jornada se revisan fundamentos del concreto decorativo, práctica de aplicación, recomendaciones de campo y criterios para vender mejor el servicio en tu mercado.</p>',
+            'meta'    => [
+                'start_date'        => '2026-06-19',
+                'schedule'          => '9:00 AM a 5:00 PM',
+                'city'              => 'Toluca, Edo. Mex.',
+                'venue'             => 'Centro de capacitación Rotec Toluca',
+                'address'           => 'Benito Juárez 2B, Col. Reforma, San Mateo Atenco, Estado de México',
+                'price'             => '$95 USD + IVA',
+                'price_note'        => 'Precio por persona. Las personas adicionales por empresa obtienen un 50% de descuento.',
+                'registration_note' => 'Llena la forma y adjunta tu ficha de depósito escaneada para agilizar la confirmación.',
+                'cta_label'         => 'Registrarme en Toluca',
+                'featured'          => '1',
+                'latitude'          => '19.317457990621516',
+                'longitude'         => '-99.55929840548548',
+            ],
+        ],
+        [
+            'title'   => 'Seminario Rotec Veracruz',
+            'slug'    => 'seminario-rotec-veracruz',
+            'excerpt' => 'Capacitación aplicada para dominar técnicas decorativas, lectura de precios y argumentos comerciales.',
+            'content' => '<p>Rotec comparte teoría, práctica y tips de marketing para ayudarte a posicionarte como un especialista en concretos estampados, ácidos y recubrimientos poliméricos.</p><p>El seminario incluye trabajo guiado con el equipo técnico y ejercicios para aterrizar precios según tu mercado.</p>',
+            'meta'    => [
+                'start_date'        => '2026-07-03',
+                'schedule'          => '9:00 AM a 5:00 PM',
+                'city'              => 'Veracruz, Ver.',
+                'venue'             => 'Showroom Rotec Veracruz',
+                'address'           => 'Av. Ignacio Allende 120 A, Col. Centro, Veracruz, Veracruz',
+                'price'             => '$95 USD + IVA',
+                'price_note'        => 'Precio por persona con 50% de descuento para asistentes adicionales de la misma empresa.',
+                'registration_note' => 'Envía tu registro con comprobante escaneado para apartar lugar.',
+                'cta_label'         => 'Reservar en Veracruz',
+                'featured'          => '1',
+                'latitude'          => '19.186983472256934',
+                'longitude'         => '-96.13712956316081',
+            ],
+        ],
+        [
+            'title'   => 'Seminario Rotec Cancún',
+            'slug'    => 'seminario-rotec-cancun',
+            'excerpt' => 'Entrenamiento presencial con práctica de muestras y enfoque en especificación de sistemas decorativos.',
+            'content' => '<p>Una jornada pensada para entender productos, técnicas de aplicación y herramientas comerciales que te ayuden a concretar más proyectos.</p><p>Ideal para quienes buscan ampliar su portafolio con concreto decorativo y venderlo con una propuesta profesional.</p>',
+            'meta'    => [
+                'start_date'        => '2026-09-18',
+                'schedule'          => '9:30 AM a 5:30 PM',
+                'city'              => 'Cancún, Q. Roo',
+                'venue'             => 'Aula técnica Rotec Cancún',
+                'address'           => 'Super Manzana 309 Manzana 20 Calle Rinconada de las chachalacas Lote 11 Bodega 12, Cancún, Quintana Roo',
+                'price'             => '$95 USD + IVA',
+                'price_note'        => 'Incluye acceso al seminario y seguimiento comercial posterior.',
+                'registration_note' => 'Completa tu registro y comparte tu ficha de depósito para confirmar disponibilidad.',
+                'cta_label'         => 'Inscribirme en Cancún',
+                'latitude'          => '21.09531608697213',
+                'longitude'         => '-86.84503786310242',
+            ],
+        ],
+        [
+            'title'   => 'Seminario Rotec Hermosillo',
+            'slug'    => 'seminario-rotec-hermosillo',
+            'excerpt' => 'Programa dirigido a distribuidores y aplicadores que quieren escalar su oferta en concretos decorativos.',
+            'content' => '<p>Aprende sobre sistemas decorativos, práctica de aplicación, lectura de costos y herramientas para comercializar acabados de mayor valor.</p><p>Rotec acompaña cada sesión con recomendaciones técnicas y criterios para cerrar mejores oportunidades.</p>',
+            'meta'    => [
+                'start_date'        => '2026-11-20',
+                'schedule'          => '9:00 AM a 4:30 PM',
+                'city'              => 'Hermosillo, Son.',
+                'venue'             => 'Centro Rotec Hermosillo',
+                'address'           => 'Eduardo Federico Sotelo Ortiz No. 24 A, Col. Micro Parque Industrial, Hermosillo, Sonora',
+                'price'             => '$95 USD + IVA',
+                'price_note'        => 'Las personas adicionales por empresa obtienen 50% de descuento.',
+                'registration_note' => 'Llena el formulario y adjunta tu comprobante si ya realizaste el depósito.',
+                'cta_label'         => 'Solicitar lugar en Hermosillo',
+                'latitude'          => '29.020207752931878',
+                'longitude'         => '-110.91194250180513',
+            ],
+        ],
+    ];
+
+    foreach ($seminars as $index => $seminar) {
+        $post_id = wp_insert_post(
+            [
+                'post_type'    => 'rt_seminar',
+                'post_status'  => 'publish',
+                'post_title'   => $seminar['title'],
+                'post_name'    => $seminar['slug'],
+                'post_excerpt' => $seminar['excerpt'],
+                'post_content' => $seminar['content'],
+                'menu_order'   => $index,
+            ]
+        );
+
+        if ($post_id && ! is_wp_error($post_id)) {
+            foreach ($seminar['meta'] as $key => $value) {
+                update_post_meta($post_id, $key, $value);
+            }
+        }
+    }
 }
 
 function rotec_seed_locations(): void

@@ -211,11 +211,33 @@
           });
         });
 
-        requestAnimationFrame(() => {
+        // Inicializar mapa: usar ResizeObserver para esperar a que el canvas tenga dimensiones reales.
+        // Esto corrige el bug donde Leaflet inicializaba con height:0 y el mapa quedaba en blanco.
+        const initMapWhenReady = () => {
           map.invalidateSize();
           syncMarkerVisibility();
           fitMapToVisibleMarkers();
-        });
+        };
+
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver((entries) => {
+            for (const entry of entries) {
+              const { width, height } = entry.contentRect;
+              if (width > 0 && height > 0) {
+                ro.disconnect();
+                // Dar un tick extra para que el layout termine
+                setTimeout(() => { initMapWhenReady(); }, 50);
+                break;
+              }
+            }
+          });
+          ro.observe(mapCanvas);
+          // Fallback en caso de que el observer no se dispare
+          setTimeout(() => { initMapWhenReady(); }, 800);
+        } else {
+          // Navegadores sin ResizeObserver (IE11, edge cases)
+          setTimeout(() => { initMapWhenReady(); }, 400);
+        }
 
         window.addEventListener(
           "resize",

@@ -1,0 +1,23 @@
+/*
+ * Fuentes locales del tema ROTEC Luxury
+ * Heebo  → Títulos (h1-h4)
+ * Runik  → Cuerpo de texto / párrafos
+ */
+
+/* ── Heebo (títulos) ───────────────────────────────────────── */
+@font-face {
+  font-family: "Heebo";
+  src: url("../font/heebo.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── Runik (párrafos / cuerpo) ─────────────────────────────── */
+@font-face {
+  font-family: "Runik";
+  src: url("../font/runik.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}

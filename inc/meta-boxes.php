@@ -8,6 +8,15 @@ if (! defined('ABSPATH')) {
 function rotec_register_meta_boxes(): void
 {
     add_meta_box(
+        'rotec-seminar-details',
+        'Configuración del seminario',
+        'rotec_render_seminar_meta_box',
+        'rt_seminar',
+        'normal',
+        'high'
+    );
+
+    add_meta_box(
         'rotec-location-details',
         'Detalles de la locacion',
         'rotec_render_location_meta_box',
@@ -26,6 +35,90 @@ function rotec_register_meta_boxes(): void
     );
 }
 add_action('add_meta_boxes', 'rotec_register_meta_boxes');
+
+function rotec_render_seminar_meta_box(WP_Post $post): void
+{
+    wp_nonce_field('rotec_save_seminar_meta', 'rotec_seminar_nonce');
+    ?>
+    <p>Usa el contenido principal del editor para describir el seminario y el extracto para el resumen de la tarjeta.</p>
+    <table class="form-table" role="presentation">
+        <tbody>
+            <tr>
+                <th scope="row"><label for="rotec-seminar-start-date">Fecha de inicio</label></th>
+                <td><input class="regular-text" type="date" id="rotec-seminar-start-date" name="rotec_seminar[start_date]" value="<?php echo esc_attr(rotec_get_location_meta($post->ID, 'start_date')); ?>"></td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="rotec-seminar-end-date">Fecha de cierre opcional</label></th>
+                <td>
+                    <input class="regular-text" type="date" id="rotec-seminar-end-date" name="rotec_seminar[end_date]" value="<?php echo esc_attr(rotec_get_location_meta($post->ID, 'end_date')); ?>">
+                    <p class="description">Déjalo vacío si el seminario dura un solo día.</p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="rotec-seminar-schedule">Horario</label></th>
+                <td><input class="regular-text" type="text" id="rotec-seminar-schedule" name="rotec_seminar[schedule]" value="<?php echo esc_attr(rotec_get_location_meta($post->ID, 'schedule')); ?>" placeholder="Ej. 9:00 AM a 5:00 PM"></td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="rotec-seminar-city">Ciudad / Estado</label></th>
+                <td><input class="regular-text" type="text" id="rotec-seminar-city" name="rotec_seminar[city]" value="<?php echo esc_attr(rotec_get_location_meta($post->ID, 'city')); ?>" placeholder="Ej. Toluca, Edo. Mex."></td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="rotec-seminar-venue">Localidad / sede</label></th>
+                <td><input class="large-text" type="text" id="rotec-seminar-venue" name="rotec_seminar[venue]" value="<?php echo esc_attr(rotec_get_location_meta($post->ID, 'venue')); ?>" placeholder="Ej. Showroom Rotec Toluca"></td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="rotec-seminar-address">Dirección completa</label></th>
+                <td><textarea class="large-text" rows="4" id="rotec-seminar-address" name="rotec_seminar[address]"><?php echo esc_textarea(rotec_get_location_meta($post->ID, 'address')); ?></textarea></td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="rotec-seminar-map-url">URL de Google Maps opcional</label></th>
+                <td>
+                    <input class="large-text" type="url" id="rotec-seminar-map-url" name="rotec_seminar[map_url]" value="<?php echo esc_attr(rotec_get_location_meta($post->ID, 'map_url')); ?>">
+                    <p class="description">Si lo dejas vacío, el tema genera el enlace y mapa con la dirección.</p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="rotec-seminar-latitude">Latitud</label></th>
+                <td><input class="regular-text" type="text" id="rotec-seminar-latitude" name="rotec_seminar[latitude]" value="<?php echo esc_attr(rotec_get_location_meta($post->ID, 'latitude')); ?>"></td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="rotec-seminar-longitude">Longitud</label></th>
+                <td><input class="regular-text" type="text" id="rotec-seminar-longitude" name="rotec_seminar[longitude]" value="<?php echo esc_attr(rotec_get_location_meta($post->ID, 'longitude')); ?>"></td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="rotec-seminar-price">Costo</label></th>
+                <td><input class="regular-text" type="text" id="rotec-seminar-price" name="rotec_seminar[price]" value="<?php echo esc_attr(rotec_get_location_meta($post->ID, 'price', '$95 USD + IVA')); ?>" placeholder="$95 USD + IVA"></td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="rotec-seminar-price-note">Nota de inversión</label></th>
+                <td><textarea class="large-text" rows="3" id="rotec-seminar-price-note" name="rotec_seminar[price_note]"><?php echo esc_textarea(rotec_get_location_meta($post->ID, 'price_note', 'Las personas adicionales por empresa obtienen un 50% de descuento.')); ?></textarea></td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="rotec-seminar-registration-note">Indicaciones de registro</label></th>
+                <td>
+                    <textarea class="large-text" rows="5" id="rotec-seminar-registration-note" name="rotec_seminar[registration_note]"><?php echo esc_textarea(rotec_get_location_meta($post->ID, 'registration_note', 'Si estás interesado, llena la forma y envíala junto con una ficha de depósito escaneada.')); ?></textarea>
+                    <p class="description">Este texto aparece arriba del formulario de inscripción.</p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="rotec-seminar-payment-details">Información de pago personalizada</label></th>
+                <td>
+                    <textarea class="large-text" rows="8" id="rotec-seminar-payment-details" name="rotec_seminar[payment_details]"><?php echo esc_textarea(rotec_get_location_meta($post->ID, 'payment_details')); ?></textarea>
+                    <p class="description">Opcional. Si lo dejas vacío, el tema usa los datos bancarios generales configurados en el diseño.</p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="rotec-seminar-cta-label">Texto del botón</label></th>
+                <td><input class="regular-text" type="text" id="rotec-seminar-cta-label" name="rotec_seminar[cta_label]" value="<?php echo esc_attr(rotec_get_location_meta($post->ID, 'cta_label', 'Reservar mi lugar')); ?>"></td>
+            </tr>
+            <tr>
+                <th scope="row">Marcar como destacado</th>
+                <td><label><input type="checkbox" name="rotec_seminar[featured]" value="1" <?php checked('1', rotec_get_location_meta($post->ID, 'featured')); ?>> Destacar este seminario en el listado principal</label></td>
+            </tr>
+        </tbody>
+    </table>
+    <?php
+}
 
 function rotec_get_nosotros_page_id(): int
 {
@@ -281,6 +374,42 @@ function rotec_save_meta_boxes(int $post_id): void
     }
 
     $post_type = get_post_type($post_id);
+
+    if ('rt_seminar' === $post_type) {
+        if (! isset($_POST['rotec_seminar_nonce']) || ! wp_verify_nonce((string) $_POST['rotec_seminar_nonce'], 'rotec_save_seminar_meta')) {
+            return;
+        }
+
+        $fields = isset($_POST['rotec_seminar']) && is_array($_POST['rotec_seminar']) ? wp_unslash($_POST['rotec_seminar']) : [];
+        $map    = [
+            'start_date'        => 'sanitize_text_field',
+            'end_date'          => 'sanitize_text_field',
+            'schedule'          => 'sanitize_text_field',
+            'city'              => 'sanitize_text_field',
+            'venue'             => 'sanitize_text_field',
+            'address'           => 'sanitize_textarea_field',
+            'map_url'           => 'esc_url_raw',
+            'latitude'          => 'sanitize_text_field',
+            'longitude'         => 'sanitize_text_field',
+            'price'             => 'sanitize_text_field',
+            'price_note'        => 'sanitize_textarea_field',
+            'registration_note' => 'sanitize_textarea_field',
+            'payment_details'   => 'sanitize_textarea_field',
+            'cta_label'         => 'sanitize_text_field',
+        ];
+
+        foreach ($map as $key => $sanitizer) {
+            $value = isset($fields[$key]) ? call_user_func($sanitizer, (string) $fields[$key]) : '';
+
+            if ('' === $value) {
+                delete_post_meta($post_id, $key);
+            } else {
+                update_post_meta($post_id, $key, $value);
+            }
+        }
+
+        update_post_meta($post_id, 'featured', isset($fields['featured']) ? '1' : '0');
+    }
 
     if ('rt_location' === $post_type) {
         if (! isset($_POST['rotec_location_nonce']) || ! wp_verify_nonce((string) $_POST['rotec_location_nonce'], 'rotec_save_location_meta')) {

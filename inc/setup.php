@@ -36,7 +36,14 @@ function rotec_enqueue_assets(): void
 
     wp_enqueue_style(
         'rotec-fonts',
-        'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap',
+        get_template_directory_uri() . '/assets/css/fonts.css',
+        [],
+        ROTEC_THEME_VERSION
+    );
+
+    wp_enqueue_style(
+        'rotec-material-symbols',
+        'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=arrow_forward,check_circle,picture_as_pdf&display=swap',
         [],
         null
     );
@@ -51,7 +58,7 @@ function rotec_enqueue_assets(): void
     wp_enqueue_style(
         'rotec-main',
         get_template_directory_uri() . '/assets/css/main.css',
-        ['rotec-style', 'rotec-fonts', 'rotec-leaflet'],
+        ['rotec-style', 'rotec-fonts', 'rotec-material-symbols', 'rotec-leaflet'],
         $main_css_version
     );
 
@@ -135,14 +142,94 @@ function rotec_wc_columns(): int
 }
 add_filter('loop_shop_columns', 'rotec_wc_columns');
 
-function rotec_wc_related_products(array $args): array
-{
-    $args['posts_per_page'] = 3;
-    $args['columns']        = 3;
+// Eliminar productos relacionados
+add_filter('woocommerce_related_products', '__return_empty_array', 99);
+add_action('wp', function (): void {
+    remove_action('woocommerce_after_single_product_summary', 'woocommerce_output_related_products', 20);
+});
 
-    return $args;
+// Redirigir categoría que tenga un solo producto directamente al permalink del producto
+add_action('template_redirect', 'rotec_redirect_single_product_category');
+function rotec_redirect_single_product_category(): void
+{
+    if (! is_product_category() || is_admin()) {
+        return;
+    }
+
+    $current_term = get_queried_object();
+    if (! $current_term instanceof WP_Term) {
+        return;
+    }
+
+    $query = new WP_Query([
+        'post_type'      => 'product',
+        'post_status'    => 'publish',
+        'posts_per_page' => 2,
+        'fields'         => 'ids',
+        'tax_query'      => [[
+            'taxonomy' => 'product_cat',
+            'field'    => 'term_id',
+            'terms'    => $current_term->term_id,
+        ]],
+    ]);
+
+    if (1 !== $query->found_posts || empty($query->posts)) {
+        return;
+    }
+
+    $product_url = get_permalink((int) $query->posts[0]);
+    if (! is_string($product_url) || '' === $product_url) {
+        return;
+    }
+
+    wp_safe_redirect($product_url, 301);
+    exit;
 }
-add_filter('woocommerce_output_related_products_args', 'rotec_wc_related_products');
+
+// Traducir pestañas de producto al español
+add_filter('woocommerce_product_tabs', 'rotec_translate_product_tabs', 99);
+function rotec_translate_product_tabs(array $tabs): array
+{
+    $translations = [
+        'description'         => 'Descripción',
+        'additional_information' => 'Especificaciones',
+        'reviews'             => 'Reseñas',
+        'technical_data'      => 'Datos técnicos',
+        'Technical data'      => 'Datos técnicos',
+    ];
+
+    foreach ($tabs as $key => &$tab) {
+        if (isset($tab['title'])) {
+            $lower = strtolower((string)($tab['title']));
+            $normalized = trim($lower);
+            // Map by key
+            if (isset($translations[$key])) {
+                $tab['title'] = $translations[$key];
+            } elseif (isset($translations[$tab['title']])) {
+                $tab['title'] = $translations[$tab['title']];
+            } elseif (in_array($normalized, ['technical data', 'datos técnicos', 'ficha tecnica', 'technical info'], true)) {
+                $tab['title'] = 'Datos técnicos';
+            }
+        }
+    }
+    unset($tab);
+
+    return $tabs;
+}
+
+// Eliminar el campo de búsqueda nativo de WooCommerce en los archivos
+add_action('pre_get_posts', 'rotec_disable_wc_search_in_archive');
+function rotec_disable_wc_search_in_archive(WP_Query $query): void
+{
+    if (is_admin() || ! $query->is_main_query()) {
+        return;
+    }
+
+    // No interferir con búsquedas legítimas del sitio
+    if ($query->is_search() && ! is_shop()) {
+        return;
+    }
+}
 
 function rotec_wc_loop_add_to_cart_text(string $text, $product): string
 {
@@ -156,37 +243,7 @@ function rotec_wc_loop_add_to_cart_text(string $text, $product): string
 }
 add_filter('woocommerce_product_add_to_cart_text', 'rotec_wc_loop_add_to_cart_text', 10, 2);
 
-function rotec_filter_primary_menu_items(array $items, stdClass $args): array
-{
-    if (($args->theme_location ?? '') !== 'primary') {
-        return $items;
-    }
 
-    $nosotros     = get_page_by_path('nosotros');
-    $nosotros_id  = $nosotros instanceof WP_Post ? (int) $nosotros->ID : 0;
-    $nosotros_url = rotec_get_page_url('nosotros', '');
-
-    return array_values(
-        array_filter(
-            $items,
-            static function ($item) use ($nosotros_id, $nosotros_url): bool {
-                $title = sanitize_title(remove_accents((string) ($item->title ?? '')));
-                $url   = untrailingslashit((string) ($item->url ?? ''));
-
-                if ($nosotros_id > 0 && (int) ($item->object_id ?? 0) === $nosotros_id) {
-                    return false;
-                }
-
-                if ('' !== $nosotros_url && $url === untrailingslashit($nosotros_url)) {
-                    return false;
-                }
-
-                return 'nosotros' !== $title;
-            }
-        )
-    );
-}
-add_filter('wp_nav_menu_objects', 'rotec_filter_primary_menu_items', 10, 2);
 
 function rotec_output_favicon(): void
 {

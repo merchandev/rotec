@@ -32,6 +32,26 @@ $rotec_includes = [
     '/inc/woocommerce-catalog.php',
 ];
 
+/**
+ * Fix migrated image URLs stored in theme mods.
+ */
+add_filter('option_theme_mods_rotec-luxury', function ($mods) {
+    if (! is_array($mods)) {
+        return $mods;
+    }
+
+    $old_url = 'https://merchan.dev';
+    $new_url = site_url();
+
+    foreach ($mods as $key => $value) {
+        if (is_string($value) && str_contains($value, $old_url)) {
+            $mods[$key] = str_replace($old_url, $new_url, $value);
+        }
+    }
+
+    return $mods;
+});
+
 foreach ($rotec_includes as $rotec_file) {
     require_once get_template_directory() . $rotec_file;
 }

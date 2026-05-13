@@ -59,7 +59,7 @@ if (! empty($gallery_query->posts)) {
         }
     }
 }
-$hero_image = get_theme_mod('rotec_hero_image', 'https://merchan.dev/wp-content/uploads/2026/03/Colorfull_Foto-1-1-1-scaled.png');
+$hero_image = get_theme_mod('rotec_hero_image', site_url('/wp-content/uploads/2026/03/Colorfull_Foto-1-1-1-scaled.png'));
 ?>
 
 <section class="hero"<?php echo $hero_image ? ' style="--hero-image:url(' . esc_url($hero_image) . ')"' : ''; ?>>
@@ -90,23 +90,34 @@ $hero_image = get_theme_mod('rotec_hero_image', 'https://merchan.dev/wp-content/
     </div>
 </section>
 
-<section class="section section--surface">
+<section class="section section--surface home-story">
     <div class="container">
-        <div class="section-heading" data-reveal style="margin: 0 auto; text-align: center; justify-items: center;">
+        <div class="section-heading section-heading--center" data-reveal>
+            <span class="section-kicker">Perfil de marca</span>
             <h2>&iquest;Qui&eacute;nes Somos?</h2>
+            <p>Experiencia, fabricacion especializada y cobertura comercial para proyectos de concreto decorativo en distintos contextos y escalas.</p>
         </div>
 
-        <div class="about-grid__media" data-reveal style="max-width: min(100%, 980px); margin: 28px auto 0;">
-            <img
-                src="<?php echo esc_url(get_theme_mod('rotec_about_image', 'https://merchan.dev/wp-content/uploads/2026/03/QUIEN-ES-ROTEC-scaled.png')); ?>"
-                alt="Quienes somos Rotec"
-                loading="lazy"
-                decoding="async"
-            >
-        </div>
+        <div class="home-story__panel">
+            <div class="home-story__visual" data-reveal>
+                <div class="home-story__frame">
+                    <img
+                        src="<?php echo esc_url(get_theme_mod('rotec_about_image', site_url('/wp-content/uploads/2026/03/QUIEN-ES-ROTEC-scaled.png'))); ?>"
+                        alt="Quienes somos Rotec"
+                        loading="lazy"
+                        decoding="async"
+                    >
+                </div>
+            </div>
 
-        <div class="prose" data-reveal style="max-width: 960px; margin: 28px auto 0; text-align: center;">
-            <p>Ofrecemos una nueva alternativa en la instalaci&oacute;n de pisos arquitect&oacute;nicos que van desde los acabados cl&aacute;sicos europeos hasta aquellos estilos contempor&aacute;neos, perfectamente adaptables a las zonas residenciales, centros comerciales y grandes desarrollos urbanos conservando la identidad de su entorno. Tenemos 24 a&ntilde;os de experiencia embelleciendo al paisaje urbano en todo el territorio nacional, centro y sudam&eacute;rica, adem&aacute;s de ser los primeros en llevar a cabo cursos de capacitaci&oacute;n, contamos con oficina matriz y 5 sucursales.</p>
+            <article class="home-story__copy prose-card" data-reveal>
+                <span class="section-kicker">Quimica, color y acabado</span>
+                <p>Ofrecemos una nueva alternativa en la instalaci&oacute;n de pisos arquitect&oacute;nicos que van desde los acabados cl&aacute;sicos europeos hasta aquellos estilos contempor&aacute;neos, perfectamente adaptables a las zonas residenciales, centros comerciales y grandes desarrollos urbanos conservando la identidad de su entorno.</p>
+                <p>Tenemos 24 a&ntilde;os de experiencia embelleciendo al paisaje urbano en todo el territorio nacional, centro y sudam&eacute;rica, adem&aacute;s de ser los primeros en llevar a cabo cursos de capacitaci&oacute;n, contamos con oficina matriz y 5 sucursales.</p>
+                <div class="home-story__actions">
+                    <a class="button button--primary" href="<?php echo esc_url(rotec_get_page_url('nosotros')); ?>">Conocer la empresa</a>
+                </div>
+            </article>
         </div>
     </div>
 </section>
@@ -121,7 +132,7 @@ $hero_image = get_theme_mod('rotec_hero_image', 'https://merchan.dev/wp-content/
         <div class="advantages-grid" data-reveal-group>
             <article class="advantage-card" data-reveal>
                 <figure class="advantage-card__media">
-                    <img src="<?php echo esc_url(get_theme_mod('rotec_advantage_1_image', 'https://merchan.dev/wp-content/uploads/2026/03/SECO_SEMINARIOS-3-1536x1020-1.jpg')); ?>" alt="Nueva alternativa de pavimentacion" loading="lazy" decoding="async">
+                    <img src="<?php echo esc_url(get_theme_mod('rotec_advantage_1_image', site_url('/wp-content/uploads/2026/03/SECO_SEMINARIOS-3-1536x1020-1.jpg'))); ?>" alt="Nueva alternativa de pavimentacion" loading="lazy" decoding="async">
                 </figure>
                 <div class="advantage-card__body">
                     <h3 class="advantage-card__title">Nueva alternativa de pavimentaci&oacute;n</h3>
@@ -130,7 +141,7 @@ $hero_image = get_theme_mod('rotec_hero_image', 'https://merchan.dev/wp-content/
 
             <article class="advantage-card" data-reveal>
                 <figure class="advantage-card__media">
-                    <img src="<?php echo esc_url(get_theme_mod('rotec_advantage_2_image', 'https://merchan.dev/wp-content/uploads/2026/03/manos-a-la-obra-sellalast-1-1536x896-1.jpg')); ?>" alt="Gran variedad de disenos y colores" loading="lazy" decoding="async">
+                    <img src="<?php echo esc_url(get_theme_mod('rotec_advantage_2_image', site_url('/wp-content/uploads/2026/03/manos-a-la-obra-sellalast-1-1536x896-1.jpg'))); ?>" alt="Gran variedad de disenos y colores" loading="lazy" decoding="async">
                 </figure>
                 <div class="advantage-card__body">
                     <h3 class="advantage-card__title">Gran variedad de dise&ntilde;os y colores</h3>
@@ -139,7 +150,7 @@ $hero_image = get_theme_mod('rotec_hero_image', 'https://merchan.dev/wp-content/
 
             <article class="advantage-card" data-reveal>
                 <figure class="advantage-card__media">
-                    <img src="<?php echo esc_url(get_theme_mod('rotec_advantage_3_image', 'https://merchan.dev/wp-content/uploads/2026/03/SECO_SEMINARIOS-2-1536x1020-1.jpg')); ?>" alt="Bajo costo de mantenimiento" loading="lazy" decoding="async">
+                    <img src="<?php echo esc_url(get_theme_mod('rotec_advantage_3_image', site_url('/wp-content/uploads/2026/03/SECO_SEMINARIOS-2-1536x1020-1.jpg'))); ?>" alt="Bajo costo de mantenimiento" loading="lazy" decoding="async">
                 </figure>
                 <div class="advantage-card__body">
                     <h3 class="advantage-card__title">Bajo costo de mantenimiento</h3>
@@ -148,7 +159,7 @@ $hero_image = get_theme_mod('rotec_hero_image', 'https://merchan.dev/wp-content/
 
             <article class="advantage-card" data-reveal>
                 <figure class="advantage-card__media">
-                    <img src="<?php echo esc_url(get_theme_mod('rotec_advantage_4_image', 'https://merchan.dev/wp-content/uploads/2026/03/SECO_SEMINARIOS-1536x864-1.jpg')); ?>" alt="Larga duracion" loading="lazy" decoding="async">
+                    <img src="<?php echo esc_url(get_theme_mod('rotec_advantage_4_image', site_url('/wp-content/uploads/2026/03/SECO_SEMINARIOS-1536x864-1.jpg'))); ?>" alt="Larga duracion" loading="lazy" decoding="async">
                 </figure>
                 <div class="advantage-card__body">
                     <h3 class="advantage-card__title">Larga duraci&oacute;n</h3>
@@ -399,7 +410,7 @@ $hero_image = get_theme_mod('rotec_hero_image', 'https://merchan.dev/wp-content/
         </div>
 
         <?php if (count($gallery_media_items) > 10) : ?>
-            <div style="text-align: center; margin-top: 48px;">
+            <div class="section-actions section-actions--center">
                 <button type="button" class="button button--primary" id="rotec-load-more-btn">
                     Ver m&aacute;s trabajos
                 </button>

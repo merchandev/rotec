@@ -45,6 +45,46 @@ function rotec_get_page_url(string $slug, string $fallback = '#'): string
     return $fallback;
 }
 
+function rotec_get_seminar_archive_url(): string
+{
+    $archive_url = get_post_type_archive_link('rt_seminar');
+
+    if (is_string($archive_url) && $archive_url !== '') {
+        return $archive_url;
+    }
+
+    return home_url('/seminarios/');
+}
+
+function rotec_append_seminars_menu_item(string $items, stdClass $args): string
+{
+    if (($args->theme_location ?? '') !== 'primary') {
+        return $items;
+    }
+
+    $seminars_url = rotec_get_seminar_archive_url();
+
+    if ($seminars_url === '' || str_contains($items, 'href="' . esc_url($seminars_url) . '"') || str_contains($items, "href='" . esc_url($seminars_url) . "'")) {
+        return $items;
+    }
+
+    $classes = ['menu-item', 'menu-item-type-post_type_archive', 'menu-item-object-rt_seminar'];
+
+    if (is_post_type_archive('rt_seminar') || is_singular('rt_seminar')) {
+        $classes[] = 'current-menu-item';
+        $classes[] = 'current_page_item';
+    }
+
+    $items .= sprintf(
+        '<li class="%1$s"><a href="%2$s">Seminarios</a></li>',
+        esc_attr(implode(' ', $classes)),
+        esc_url($seminars_url)
+    );
+
+    return $items;
+}
+add_filter('wp_nav_menu_items', 'rotec_append_seminars_menu_item', 20, 2);
+
 function rotec_get_page_intro(?WP_Post $post): string
 {
     if (! $post instanceof WP_Post) {
@@ -257,6 +297,263 @@ function rotec_get_location_data(int|WP_Post $location): array
     ];
 }
 
+function rotec_get_seminar_intro_content(): array
+{
+    return [
+        'eyebrow' => 'Capacitación Rotec',
+        'title'   => 'Nuestros seminarios',
+        'copy'    => 'Rotec International ofrece en todo el país seminarios de capacitación en tecnologías para concretos decorativos donde compartimos técnicas, teoría, práctica y criterios comerciales para ayudarte a posicionarte como un profesional en concretos estampados, ácidos y recubrimientos poliméricos.',
+        'pills'   => [
+            'Concreto estampado',
+            'Ácidos y color',
+            'Recubrimientos poliméricos',
+            'Marketing y precios',
+        ],
+    ];
+}
+
+function rotec_get_seminar_topics(): array
+{
+    return [
+        'Qué son los concretos decorativos: estampados, recubrimientos, selladores y sistemas complementarios.',
+        'Técnicas de campo para ejecutar concretos estampados y otros acabados decorativos sobre concreto.',
+        'Práctica guiada junto con profesionales de Rotec y desarrollo de muestras dentro del seminario.',
+        'Marketing aplicado al negocio de los concretos decorativos para vender mejor el servicio.',
+        'Análisis de precios para tu mercado: listas, condiciones de compra y paquetes de distribuidor o representante.',
+    ];
+}
+
+function rotec_get_seminar_payment_defaults(): array
+{
+    return [
+        'heading' => 'Seminario de Concreto Decorativo, ¡Manos a la Obra!',
+        'intro'   => 'El seminario tiene un costo de $95 USD + IVA por persona o su equivalente en pesos mexicanos. Las personas adicionales por empresa obtienen un 50% de descuento.',
+        'note'    => 'Si estás interesado, favor de llenar la forma y enviarla por mail junto con una ficha de depósito escaneada.',
+    ];
+}
+
+function rotec_get_seminar_payment_accounts(): array
+{
+    return [
+        [
+            'bank'      => 'BANORTE',
+            'accounts'  => [
+                'CTA. Dolares 103-92-170-8',
+                'CTA. Pesos 812-01-749-7',
+            ],
+            'holder'    => 'Rotec International S.A. de C.V.',
+        ],
+        [
+            'bank'      => 'HSBC (BITAL)',
+            'accounts'  => [
+                'CTA. Dolares 700-22-97-554',
+                'CTA. Pesos 040-25-19-36-81',
+            ],
+            'holder'    => 'Rotec International S.A. de C.V.',
+        ],
+        [
+            'bank'      => 'SANTANDER SERFIN',
+            'accounts'  => [
+                'CTA. Pesos 92-000952687',
+            ],
+            'holder'    => 'Rotec International S.A. de C.V.',
+        ],
+    ];
+}
+
+function rotec_get_seminar_timestamp(int $post_id, string $meta_key = 'start_date'): int
+{
+    $value = rotec_get_location_meta($post_id, $meta_key);
+
+    if ($value === '') {
+        return 0;
+    }
+
+    $timestamp = strtotime($value . ' 00:00:00');
+
+    return false === $timestamp ? 0 : $timestamp;
+}
+
+function rotec_get_seminar_date_label(int|WP_Post $seminar, bool $compact = false): string
+{
+    $post = get_post($seminar);
+
+    if (! $post instanceof WP_Post) {
+        return '';
+    }
+
+    $start = rotec_get_seminar_timestamp($post->ID, 'start_date');
+    $end   = rotec_get_seminar_timestamp($post->ID, 'end_date');
+
+    if ($start <= 0) {
+        return '';
+    }
+
+    $single_format = $compact ? 'j M Y' : 'j \\d\\e F \\d\\e Y';
+
+    if ($end <= 0 || wp_date('Ymd', $start) === wp_date('Ymd', $end)) {
+        return wp_date($single_format, $start);
+    }
+
+    if (wp_date('Ym', $start) === wp_date('Ym', $end)) {
+        return sprintf(
+            '%1$s al %2$s de %3$s de %4$s',
+            wp_date('j', $start),
+            wp_date('j', $end),
+            wp_date('F', $start),
+            wp_date('Y', $start)
+        );
+    }
+
+    if (wp_date('Y', $start) === wp_date('Y', $end)) {
+        return sprintf(
+            '%1$s de %2$s al %3$s de %4$s de %5$s',
+            wp_date('j', $start),
+            wp_date('F', $start),
+            wp_date('j', $end),
+            wp_date('F', $end),
+            wp_date('Y', $start)
+        );
+    }
+
+    return sprintf(
+        '%1$s al %2$s',
+        wp_date('j \\d\\e F \\d\\e Y', $start),
+        wp_date('j \\d\\e F \\d\\e Y', $end)
+    );
+}
+
+function rotec_get_seminar_embed_url(int $post_id): string
+{
+    $custom = rotec_get_location_meta($post_id, 'map_url');
+
+    if ($custom !== '' && (str_contains($custom, 'output=embed') || str_contains($custom, 'openstreetmap.org/export/embed.html'))) {
+        return $custom;
+    }
+
+    $latitude  = rotec_get_location_meta($post_id, 'latitude');
+    $longitude = rotec_get_location_meta($post_id, 'longitude');
+
+    if (is_numeric($latitude) && is_numeric($longitude)) {
+        $lat   = (float) $latitude;
+        $lng   = (float) $longitude;
+        $delta = 0.08;
+        $bbox  = implode(
+            ',',
+            [
+                number_format($lng - $delta, 6, '.', ''),
+                number_format($lat - $delta, 6, '.', ''),
+                number_format($lng + $delta, 6, '.', ''),
+                number_format($lat + $delta, 6, '.', ''),
+            ]
+        );
+        $marker = implode(
+            ',',
+            [
+                number_format($lat, 6, '.', ''),
+                number_format($lng, 6, '.', ''),
+            ]
+        );
+
+        return 'https://www.openstreetmap.org/export/embed.html?' . http_build_query(
+            [
+                'bbox'   => $bbox,
+                'layer'  => 'mapnik',
+                'marker' => $marker,
+            ],
+            '',
+            '&',
+            PHP_QUERY_RFC3986
+        );
+    }
+
+    $query = trim(
+        implode(
+            ', ',
+            array_filter(
+                [
+                    rotec_get_location_meta($post_id, 'venue'),
+                    rotec_get_location_meta($post_id, 'address'),
+                    rotec_get_location_meta($post_id, 'city'),
+                ]
+            )
+        )
+    );
+
+    return 'https://www.google.com/maps?q=' . rawurlencode($query) . '&z=13&output=embed';
+}
+
+function rotec_get_seminar_directions_url(int $post_id): string
+{
+    $custom = rotec_get_location_meta($post_id, 'map_url');
+
+    if (
+        $custom !== ''
+        && filter_var($custom, FILTER_VALIDATE_URL)
+        && ! str_contains($custom, 'output=embed')
+        && ! str_contains($custom, 'openstreetmap.org/export/embed.html')
+    ) {
+        return $custom;
+    }
+
+    $query = trim(
+        implode(
+            ', ',
+            array_filter(
+                [
+                    rotec_get_location_meta($post_id, 'venue'),
+                    rotec_get_location_meta($post_id, 'address'),
+                    rotec_get_location_meta($post_id, 'city'),
+                ]
+            )
+        )
+    );
+
+    return 'https://www.google.com/maps/dir/?api=1&destination=' . rawurlencode($query);
+}
+
+function rotec_get_seminar_data(int|WP_Post $seminar): array
+{
+    $post = get_post($seminar);
+
+    if (! $post instanceof WP_Post) {
+        return [];
+    }
+
+    $start_timestamp = rotec_get_seminar_timestamp($post->ID, 'start_date');
+    $excerpt         = trim((string) get_the_excerpt($post));
+    $summary         = $excerpt !== '' ? $excerpt : wp_trim_words(wp_strip_all_tags((string) $post->post_content), 28);
+    $image           = has_post_thumbnail($post) ? wp_get_attachment_image_url((int) get_post_thumbnail_id($post), 'rotec-card') : '';
+    $hero_image      = has_post_thumbnail($post) ? wp_get_attachment_image_url((int) get_post_thumbnail_id($post), 'full') : '';
+
+    return [
+        'id'                => $post->ID,
+        'title'             => get_the_title($post),
+        'permalink'         => (string) get_permalink($post),
+        'summary'           => $summary,
+        'excerpt'           => $excerpt,
+        'city'              => rotec_get_location_meta($post->ID, 'city'),
+        'venue'             => rotec_get_location_meta($post->ID, 'venue'),
+        'address'           => rotec_get_location_meta($post->ID, 'address'),
+        'schedule'          => rotec_get_location_meta($post->ID, 'schedule'),
+        'date_label'        => rotec_get_seminar_date_label($post),
+        'date_label_short'  => rotec_get_seminar_date_label($post, true),
+        'day'               => $start_timestamp > 0 ? wp_date('d', $start_timestamp) : '',
+        'month'             => $start_timestamp > 0 ? wp_date('M', $start_timestamp) : '',
+        'year'              => $start_timestamp > 0 ? wp_date('Y', $start_timestamp) : '',
+        'price'             => rotec_get_location_meta($post->ID, 'price', '$95 USD + IVA'),
+        'price_note'        => rotec_get_location_meta($post->ID, 'price_note', 'Las personas adicionales por empresa obtienen un 50% de descuento.'),
+        'registration_note' => rotec_get_location_meta($post->ID, 'registration_note', rotec_get_seminar_payment_defaults()['note']),
+        'payment_details'   => rotec_get_location_meta($post->ID, 'payment_details'),
+        'cta_label'         => rotec_get_location_meta($post->ID, 'cta_label', 'Reservar mi lugar'),
+        'directions_url'    => rotec_get_seminar_directions_url($post->ID),
+        'embed_url'         => rotec_get_seminar_embed_url($post->ID),
+        'image'             => is_string($image) ? $image : '',
+        'hero_image'        => is_string($hero_image) ? $hero_image : '',
+        'is_featured'       => '1' === rotec_get_location_meta($post->ID, 'featured'),
+    ];
+}
+
 function rotec_get_primary_phone(): string
 {
     $locations = rotec_get_featured_locations(1);
@@ -288,17 +585,17 @@ function rotec_get_shop_tiles(int $limit = 3): array
         [
             'title'       => 'Stamped Concrete',
             'description' => 'Sistemas para concreto estampado.',
-            'image'       => get_theme_mod('rotec_shop_tile_1_image', 'https://merchan.dev/wp-content/uploads/2026/03/Rotec_obras-1-300x300-1.jpg'),
+            'image'       => get_theme_mod('rotec_shop_tile_1_image', site_url('/wp-content/uploads/2026/03/Rotec_obras-1-300x300-1.jpg')),
         ],
         [
             'title'       => 'Other Systems',
             'description' => 'Soluciones complementarias para acabados especiales.',
-            'image'       => get_theme_mod('rotec_shop_tile_2_image', 'https://merchan.dev/wp-content/uploads/2026/03/One-Deck-Guia-Rotec-300x300-1.jpg'),
+            'image'       => get_theme_mod('rotec_shop_tile_2_image', site_url('/wp-content/uploads/2026/03/One-Deck-Guia-Rotec-300x300-1.jpg')),
         ],
         [
             'title'       => 'Commercial Products',
             'description' => 'Linea orientada a proyectos comerciales.',
-            'image'       => get_theme_mod('rotec_shop_tile_3_image', 'https://merchan.dev/wp-content/uploads/2026/03/Sella-Facil-Beneficios-Rotec.jpg'),
+            'image'       => get_theme_mod('rotec_shop_tile_3_image', site_url('/wp-content/uploads/2026/03/Sella-Facil-Beneficios-Rotec.jpg')),
         ],
     ];
 
